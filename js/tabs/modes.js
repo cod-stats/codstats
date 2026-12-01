@@ -1,8 +1,7 @@
 // ============================================================
 // GAME MODES TAB — HIJACK VERSION
-// OVERALL AVG + AVG VS OPPONENT
-// ONLINE / LAN / ONLINE+LAN DATA SOURCE
-// MAP 1-3 AVG
+// OVERALL AVG / AVG VS OPPONENT / MAP 1-3 AVG
+// ONLINE / LAN / EVENT MULTI-SELECT
 // ============================================================
 
 function buildModeTabs(teams, modeMaps) {
@@ -10,99 +9,131 @@ function buildModeTabs(teams, modeMaps) {
     const ACTIVE_TEAMS = Object.keys(teams).filter(t => teams[t].active);
     const root = document.getElementById("tab-modes");
 
-    // ============================================================
+    // ========================================================
     // HTML
-    // ============================================================
+    // ========================================================
 
     root.innerHTML = `
-    <div class="modes-container">
+        <div class="modes-container">
 
-        <h2 class="bp-title">AVG STATS</h2>
+            <h2 class="bp-title">AVG STATS</h2>
 
-        <div class="gm-view-toggle top-view-toggle">
-            <button id="gm-view-overall" class="gm-view-btn active">
-                Overall Avg
-            </button>
-
-            <button id="gm-view-vs" class="gm-view-btn">
-                Avg vs Opponent
-            </button>
-
-            <button id="gm-view-map13" class="gm-view-btn">
-                Map 1 - 3 AVG
-            </button>
-        </div>
-
-        <div class="gm-view-toggle data-view-toggle">
-            <button id="gm-data-online" class="gm-view-btn">
-                Online
-            </button>
-
-            <button id="gm-data-lan" class="gm-view-btn">
-                LAN
-            </button>
-
-            <button id="gm-data-both" class="gm-view-btn active">
-                Online + LAN
-            </button>
-        </div>
-
-        <div id="mode-map-wrapper">
-
-            <label class="bp-label">Game Mode:</label>
-
-            <div class="bp-mode-toggle" id="mode-toggle-container">
-                <button id="gm-hp" class="bp-toggle-btn active">
-                    Hardpoint
+            <div class="gm-view-toggle top-view-toggle">
+                <button id="gm-view-overall" class="gm-view-btn active">
+                    Overall Avg
                 </button>
 
-                <button id="gm-snd" class="bp-toggle-btn">
-                    Search & Destroy
+                <button id="gm-view-vs" class="gm-view-btn">
+                    Avg vs Opponent
                 </button>
 
-                <button id="gm-hijack" class="bp-toggle-btn">
-                    Hijack
+                <button id="gm-view-map13" class="gm-view-btn">
+                    Map 1 - 3 AVG
                 </button>
             </div>
 
-            <label class="bp-label">Maps:</label>
+            <div class="gm-view-toggle data-view-toggle">
+                <button id="gm-data-online" class="gm-view-btn">
+                    Online
+                </button>
 
-            <div id="gm-map-grid" class="gm-map-grid"></div>
+                <button id="gm-data-lan" class="gm-view-btn">
+                    LAN
+                </button>
 
-        </div>
-
-        <div id="team-toggle-wrapper" class="team-toggle-wrapper"></div>
-
-        <div id="vs-row" class="hidden vs-flex-row">
-
-            <div class="vs-col">
-                <label class="bp-label">Team</label>
-                <select id="team-select-vs"
-                        class="team-vs-dropdown"></select>
+                <button id="gm-data-both" class="gm-view-btn active">
+                    Online + LAN
+                </button>
             </div>
 
-            <div class="vs-col">
-                <label class="bp-label">Opponent</label>
-                <select id="opponent-select"
-                        class="team-vs-dropdown"></select>
-            </div>
+            <div id="mode-map-wrapper">
 
-        </div>
+    <label class="bp-label">Game Mode:</label>
 
-        <div id="map13-container" class="hidden"></div>
+    <div class="bp-mode-toggle" id="mode-toggle-container">
 
-        <button id="gm-run-vs" class="bp-run-btn hidden">
-            RUN
+        <button id="gm-hp" class="bp-toggle-btn active">
+            Hardpoint
         </button>
 
-        <div id="gm-results"></div>
+        <button id="gm-snd" class="bp-toggle-btn">
+            Search & Destroy
+        </button>
+
+        <button id="gm-hijack" class="bp-toggle-btn">
+            Hijack
+        </button>
 
     </div>
+
+</div>
+
+<div class="gm-event-filter">
+
+    <label class="bp-label">Events:</label>
+
+    <details id="gm-event" class="gm-event-dropdown">
+
+        <summary id="gm-event-summary">
+            All Events
+        </summary>
+
+        <div class="gm-event-panel">
+
+            <label>
+                <input type="checkbox" id="gm-event-all" checked>
+                Select All
+            </label>
+
+            <div id="gm-event-options"></div>
+
+        </div>
+
+    </details>
+
+</div>
+
+<div id="gm-map-wrapper">
+
+    <label class="bp-label">Maps:</label>
+
+    <div id="gm-map-grid" class="gm-map-grid"></div>
+
+</div>
+
+            <div id="team-toggle-wrapper"
+                 class="team-toggle-wrapper"></div>
+
+            <div id="vs-row" class="hidden vs-flex-row">
+
+                <div class="vs-col">
+                    <label class="bp-label">Team</label>
+                    <select id="team-select-vs"
+                            class="team-vs-dropdown"></select>
+                </div>
+
+                <div class="vs-col">
+                    <label class="bp-label">Opponent</label>
+                    <select id="opponent-select"
+                            class="team-vs-dropdown"></select>
+                </div>
+
+            </div>
+
+            <div id="map13-container" class="hidden"></div>
+
+            <button id="gm-run-vs" class="bp-run-btn hidden">
+                RUN
+            </button>
+
+            <div id="gm-results"></div>
+
+        </div>
     `;
 
-    // ============================================================
+    // ========================================================
     // STATE
-    // ============================================================
+    // ========================================================
 
     let GM_MODE = "hp";
     let GM_MAP = null;
@@ -113,6 +144,12 @@ function buildModeTabs(teams, modeMaps) {
 
     let ONLINE_MATCHES = [];
     let LAN_MATCHES = [];
+    let GM_MATCHES = [];
+
+    const selectedEvents = new Set();
+
+    const eventName = match =>
+        String(match.event || "").trim();
 
     let MAP13 = {
         hp: null,
@@ -121,37 +158,29 @@ function buildModeTabs(teams, modeMaps) {
         team: null
     };
 
-    // ============================================================
-    // REFERENCES
-    // ============================================================
+    // ========================================================
+    // ELEMENT REFERENCES
+    // ========================================================
 
-    const results =
-        document.getElementById("gm-results");
+    const results = root.querySelector("#gm-results");
+    const mapGrid = root.querySelector("#gm-map-grid");
+    const teamWrapper = root.querySelector("#team-toggle-wrapper");
+    const vsRow = root.querySelector("#vs-row");
+    const teamSelectVS = root.querySelector("#team-select-vs");
+    const oppSelect = root.querySelector("#opponent-select");
+    const runVSBtn = root.querySelector("#gm-run-vs");
+    const map13Container = root.querySelector("#map13-container");
 
-    const mapGrid =
-        document.getElementById("gm-map-grid");
+    const eventDropdown = root.querySelector("#gm-event");
+    const eventSummary = root.querySelector("#gm-event-summary");
+    const eventAll = root.querySelector("#gm-event-all");
+    const eventOptions = root.querySelector("#gm-event-options");
 
-    const teamWrapper =
-        document.getElementById("team-toggle-wrapper");
+    let eventChecks = [];
 
-    const vsRow =
-        document.getElementById("vs-row");
-
-    const teamSelectVS =
-        document.getElementById("team-select-vs");
-
-    const oppSelect =
-        document.getElementById("opponent-select");
-
-    const runVSBtn =
-        document.getElementById("gm-run-vs");
-
-    const map13Container =
-        document.getElementById("map13-container");
-
-    // ============================================================
+    // ========================================================
     // LOAD MATCH DATA
-    // ============================================================
+    // ========================================================
 
     async function loadMatchDataSources() {
 
@@ -165,14 +194,15 @@ function buildModeTabs(teams, modeMaps) {
 
             const allMatches = await matchesRes.json();
 
-            ONLINE_MATCHES = allMatches.filter(m =>
-                (m.matchType || "").toLowerCase() === "online"
+            ONLINE_MATCHES = allMatches.filter(match =>
+                (match.matchType || "").toLowerCase() === "online"
             );
 
-            LAN_MATCHES = allMatches.filter(m =>
-                (m.matchType || "").toLowerCase() === "lan"
+            LAN_MATCHES = allMatches.filter(match =>
+                (match.matchType || "").toLowerCase() === "lan"
             );
 
+            buildEventOptions(allMatches);
             applyDataFilter();
 
         } catch (error) {
@@ -181,8 +211,7 @@ function buildModeTabs(teams, modeMaps) {
 
             ONLINE_MATCHES = [];
             LAN_MATCHES = [];
-
-            window.matchData = [];
+            GM_MATCHES = [];
 
             results.innerHTML = `
                 <p>Could not load match data.</p>
@@ -190,38 +219,183 @@ function buildModeTabs(teams, modeMaps) {
         }
     }
 
-    // ============================================================
-    // APPLY ONLINE / LAN FILTER
-    // ============================================================
+    // ========================================================
+    // BUILD EVENT CHECKBOXES
+    // ========================================================
+
+    function buildEventOptions(matches) {
+
+        const events = [
+            ...new Set(matches.map(eventName))
+        ].sort((a, b) => a.localeCompare(b));
+
+        selectedEvents.clear();
+        eventOptions.replaceChildren();
+
+        eventChecks = events.map(event => {
+
+            selectedEvents.add(event);
+
+            const label = document.createElement("label");
+            const check = document.createElement("input");
+
+            check.type = "checkbox";
+            check.value = event;
+            check.checked = true;
+
+            label.append(
+                check,
+                document.createTextNode(event || "Unassigned Event")
+            );
+
+            eventOptions.appendChild(label);
+
+            check.addEventListener("change", refreshEvents);
+
+            return check;
+        });
+
+        updateEventSummary();
+    }
+
+    // ========================================================
+    // EVENT DROPDOWN LABEL
+    // ========================================================
+
+    function updateEventSummary() {
+
+        const count = selectedEvents.size;
+
+        eventAll.checked =
+            count > 0 && count === eventChecks.length;
+
+        eventAll.indeterminate =
+            count > 0 && count < eventChecks.length;
+
+        if (count === 0) {
+
+            eventSummary.textContent = "No Events Selected";
+
+        } else if (count === eventChecks.length) {
+
+            eventSummary.textContent = "All Events";
+
+        } else {
+
+            eventSummary.textContent =
+                `${count} Event${count === 1 ? "" : "s"} Selected`;
+        }
+    }
+
+    // ========================================================
+    // REFRESH EVENT FILTER
+    // ========================================================
+
+    function refreshEvents() {
+
+        selectedEvents.clear();
+
+        eventChecks.forEach(check => {
+
+            if (check.checked) {
+                selectedEvents.add(check.value);
+            }
+
+        });
+
+        updateEventSummary();
+        applyDataFilter();
+
+        if (GM_VIEW === "map13") {
+
+            renderMap13();
+
+        } else if (GM_TEAM && GM_MAP) {
+
+            if (GM_VIEW === "vsOpp") {
+                loadOpponentDropdown();
+            }
+
+            renderModeMap();
+        }
+    }
+
+    // ========================================================
+    // SELECT ALL EVENTS
+    // ========================================================
+
+    eventAll.addEventListener("change", () => {
+
+        eventChecks.forEach(check => {
+            check.checked = eventAll.checked;
+        });
+
+        refreshEvents();
+
+    });
+
+    // ========================================================
+    // CLOSE EVENT DROPDOWN
+    // ========================================================
+
+    document.addEventListener("click", event => {
+
+        if (
+            eventDropdown.open &&
+            !eventDropdown.contains(event.target)
+        ) {
+            eventDropdown.open = false;
+        }
+
+    });
+
+    eventDropdown.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+
+            eventDropdown.open = false;
+            eventSummary.focus();
+
+        }
+
+    });
+
+    // ========================================================
+    // APPLY DATA AND EVENT FILTERS
+    // ========================================================
 
     function applyDataFilter() {
 
         if (GM_DATA_VIEW === "lan") {
 
-            window.matchData = [...LAN_MATCHES];
+            GM_MATCHES = [...LAN_MATCHES];
 
         } else if (GM_DATA_VIEW === "both") {
 
-            window.matchData = [
+            GM_MATCHES = [
                 ...ONLINE_MATCHES,
                 ...LAN_MATCHES
             ];
 
         } else {
 
-            window.matchData = [...ONLINE_MATCHES];
+            GM_MATCHES = [...ONLINE_MATCHES];
 
         }
+
+        GM_MATCHES = GM_MATCHES.filter(match =>
+            selectedEvents.has(eventName(match))
+        );
     }
 
-    // ============================================================
+    // ========================================================
     // DATA SOURCE TOGGLES
-    // ============================================================
+    // ========================================================
 
     const dataBtns = {
-        online: document.getElementById("gm-data-online"),
-        lan: document.getElementById("gm-data-lan"),
-        both: document.getElementById("gm-data-both")
+        online: root.querySelector("#gm-data-online"),
+        lan: root.querySelector("#gm-data-lan"),
+        both: root.querySelector("#gm-data-both")
     };
 
     function setGMDataView(view) {
@@ -242,11 +416,11 @@ function buildModeTabs(teams, modeMaps) {
         teamSelectVS.innerHTML = "";
         oppSelect.innerHTML = "";
 
-        document.querySelectorAll(".gm-map-card").forEach(card => {
+        root.querySelectorAll(".gm-map-card").forEach(card => {
             card.classList.remove("active");
         });
 
-        document.querySelectorAll(".team-toggle-btn").forEach(btn => {
+        root.querySelectorAll(".team-toggle-btn").forEach(btn => {
             btn.classList.remove("active");
             btn.style.setProperty("--teamGlow", "transparent");
         });
@@ -261,7 +435,13 @@ function buildModeTabs(teams, modeMaps) {
         results.innerHTML = `<p>Select a team and map.</p>`;
 
         if (GM_VIEW === "vsOpp") {
+
             loadTeamDropdownVS();
+
+        } else if (GM_VIEW === "map13") {
+
+            buildMap13UI();
+
         }
     }
 
@@ -269,14 +449,14 @@ function buildModeTabs(teams, modeMaps) {
     dataBtns.lan.onclick = () => setGMDataView("lan");
     dataBtns.both.onclick = () => setGMDataView("both");
 
-    // ============================================================
-    // GAME MODE BUTTONS — HIJACK REPLACES OVERLOAD
-    // ============================================================
+    // ========================================================
+    // GAME MODE BUTTONS
+    // ========================================================
 
     const modeButtons = {
-        hp: document.getElementById("gm-hp"),
-        snd: document.getElementById("gm-snd"),
-        hijack: document.getElementById("gm-hijack")
+        hp: root.querySelector("#gm-hp"),
+        snd: root.querySelector("#gm-snd"),
+        hijack: root.querySelector("#gm-hijack")
     };
 
     function setGMMode(mode) {
@@ -297,11 +477,11 @@ function buildModeTabs(teams, modeMaps) {
         GM_TEAM = null;
         GM_MAP = null;
 
-        document.querySelectorAll(".gm-map-card").forEach(card => {
+        root.querySelectorAll(".gm-map-card").forEach(card => {
             card.classList.remove("active");
         });
 
-        document.querySelectorAll(".team-toggle-btn").forEach(btn => {
+        root.querySelectorAll(".team-toggle-btn").forEach(btn => {
             btn.classList.remove("active");
             btn.style.setProperty("--teamGlow", "transparent");
         });
@@ -309,20 +489,20 @@ function buildModeTabs(teams, modeMaps) {
         results.innerHTML = `<p>Select a team and map.</p>`;
 
         loadMapGrid();
+
+        if (GM_VIEW === "vsOpp") {
+            oppSelect.innerHTML = "";
+            loadTeamDropdownVS();
+        }
     }
 
-    modeButtons.hp.onclick =
-        () => setGMMode("hp");
+    modeButtons.hp.onclick = () => setGMMode("hp");
+    modeButtons.snd.onclick = () => setGMMode("snd");
+    modeButtons.hijack.onclick = () => setGMMode("hijack");
 
-    modeButtons.snd.onclick =
-        () => setGMMode("snd");
-
-    modeButtons.hijack.onclick =
-        () => setGMMode("hijack");
-
-    // ============================================================
+    // ========================================================
     // MAP GRID
-    // ============================================================
+    // ========================================================
 
     function loadMapGrid() {
 
@@ -354,7 +534,7 @@ function buildModeTabs(teams, modeMaps) {
 
                 GM_MAP = map;
 
-                document.querySelectorAll(".gm-map-card").forEach(c =>
+                mapGrid.querySelectorAll(".gm-map-card").forEach(c =>
                     c.classList.remove("active")
                 );
 
@@ -373,14 +553,9 @@ function buildModeTabs(teams, modeMaps) {
         });
     }
 
-    // ============================================================
-    // INITIALIZE
-    // ============================================================
-
-    loadMapGrid();
-        // ============================================================
+    // ========================================================
     // TEAM BUTTON GRID
-    // ============================================================
+    // ========================================================
 
     function loadTeamButtons() {
 
@@ -403,7 +578,7 @@ function buildModeTabs(teams, modeMaps) {
 
                 GM_TEAM = team;
 
-                document.querySelectorAll(".team-toggle-btn").forEach(b => {
+                teamWrapper.querySelectorAll(".team-toggle-btn").forEach(b => {
                     b.classList.remove("active");
                     b.style.setProperty("--teamGlow", "transparent");
                 });
@@ -435,21 +610,22 @@ function buildModeTabs(teams, modeMaps) {
         });
     }
 
-    loadTeamButtons();
-
-    // ============================================================
+    // ========================================================
     // VIEW TOGGLES
-    // ============================================================
+    // ========================================================
 
     const viewBtns = {
-        overall: document.getElementById("gm-view-overall"),
-        vsOpp: document.getElementById("gm-view-vs"),
-        map13: document.getElementById("gm-view-map13")
+        overall: root.querySelector("#gm-view-overall"),
+        vsOpp: root.querySelector("#gm-view-vs"),
+        map13: root.querySelector("#gm-view-map13")
     };
 
     function setGMView(view) {
 
         GM_VIEW = view;
+    
+        document.getElementById("gm-map-wrapper")
+            .classList.toggle("hidden", view === "map13");
 
         Object.values(viewBtns).forEach(btn =>
             btn.classList.remove("active")
@@ -464,63 +640,56 @@ function buildModeTabs(teams, modeMaps) {
 
         results.innerHTML = "";
 
-        document.querySelectorAll(".gm-map-card").forEach(card => {
+        root.querySelectorAll(".gm-map-card").forEach(card => {
             card.classList.remove("active");
         });
 
-        document.querySelectorAll(".team-toggle-btn").forEach(btn => {
+        root.querySelectorAll(".team-toggle-btn").forEach(btn => {
             btn.classList.remove("active");
             btn.style.setProperty("--teamGlow", "transparent");
         });
 
+        const modeWrapper = root.querySelector("#mode-map-wrapper");
+
         if (view === "overall") {
 
-            document
-                .getElementById("mode-map-wrapper")
-                .classList.remove("hidden");
-
+            modeWrapper.classList.remove("hidden");
             teamWrapper.classList.remove("hidden");
+
             vsRow.classList.add("hidden");
             map13Container.classList.add("hidden");
 
         } else if (view === "vsOpp") {
 
-            document
-                .getElementById("mode-map-wrapper")
-                .classList.remove("hidden");
-
+            modeWrapper.classList.remove("hidden");
             teamWrapper.classList.add("hidden");
+
             vsRow.classList.remove("hidden");
             map13Container.classList.add("hidden");
+
+            oppSelect.innerHTML = "";
 
             loadTeamDropdownVS();
 
         } else if (view === "map13") {
 
-            document
-                .getElementById("mode-map-wrapper")
-                .classList.add("hidden");
-
+            modeWrapper.classList.add("hidden");
             teamWrapper.classList.add("hidden");
             vsRow.classList.add("hidden");
+
             map13Container.classList.remove("hidden");
 
             buildMap13UI();
         }
     }
 
-    viewBtns.overall.onclick =
-        () => setGMView("overall");
+    viewBtns.overall.onclick = () => setGMView("overall");
+    viewBtns.vsOpp.onclick = () => setGMView("vsOpp");
+    viewBtns.map13.onclick = () => setGMView("map13");
 
-    viewBtns.vsOpp.onclick =
-        () => setGMView("vsOpp");
-
-    viewBtns.map13.onclick =
-        () => setGMView("map13");
-
-    // ============================================================
+    // ========================================================
     // TEAM DROPDOWN — VS OPPONENT
-    // ============================================================
+    // ========================================================
 
     function loadTeamDropdownVS() {
 
@@ -537,8 +706,11 @@ function buildModeTabs(teams, modeMaps) {
         });
 
         if (!ACTIVE_TEAMS.length) {
+
             oppSelect.innerHTML = "";
+
             results.innerHTML = "<p>No active teams found.</p>";
+
             return;
         }
 
@@ -571,11 +743,13 @@ function buildModeTabs(teams, modeMaps) {
         }
     }
 
-    // ============================================================
+    // ========================================================
     // OPPONENT DROPDOWN
-    // ============================================================
+    // ========================================================
 
     function loadOpponentDropdown() {
+
+        const previousOpponent = oppSelect.value;
 
         oppSelect.innerHTML = "";
 
@@ -585,7 +759,7 @@ function buildModeTabs(teams, modeMaps) {
 
         const opponents = new Map();
 
-        (window.matchData || []).forEach(match => {
+        GM_MATCHES.forEach(match => {
 
             if (
                 norm(match.team) === norm(GM_TEAM) &&
@@ -611,8 +785,10 @@ function buildModeTabs(teams, modeMaps) {
             oppSelect.appendChild(option);
 
             results.innerHTML = `
-                <p>No opponents found for ${teams[GM_TEAM].name}
-                on ${GM_MAP} (${modeNames[GM_MODE]}).</p>
+                <p>
+                    No opponents found for ${teams[GM_TEAM].name}
+                    on ${GM_MAP} (${modeNames[GM_MODE]}).
+                </p>
             `;
 
             return;
@@ -630,24 +806,32 @@ function buildModeTabs(teams, modeMaps) {
                 oppSelect.appendChild(option);
             });
 
-        oppSelect.selectedIndex = 0;
+        if (opponents.has(previousOpponent)) {
+
+            oppSelect.value = previousOpponent;
+
+        } else {
+
+            oppSelect.selectedIndex = 0;
+
+        }
 
         oppSelect.onchange = () => {
             renderModeMap();
         };
     }
 
-    // ============================================================
+    // ========================================================
     // RUN BUTTON — VS OPPONENT
-    // ============================================================
+    // ========================================================
 
     runVSBtn.onclick = () => {
         renderModeMap();
     };
 
-    // ============================================================
+    // ========================================================
     // MAIN STATS TABLE
-    // ============================================================
+    // ========================================================
 
     function renderModeMap() {
 
@@ -661,27 +845,40 @@ function buildModeTabs(teams, modeMaps) {
 
         const glow = glowColors[team] || "#ffffff";
 
-        let filteredMatches = (window.matchData || []).filter(match =>
+        if (selectedEvents.size === 0) {
+
+            results.innerHTML = `
+                <p>Select at least one event to see statistics.</p>
+            `;
+
+            return;
+        }
+
+        let filteredMatches = GM_MATCHES.filter(match =>
             norm(match.team) === norm(team) &&
             norm(match.mode) === norm(mode) &&
             norm(match.map) === norm(map)
         );
 
-        // ========================================================
-        // VS OPPONENT FILTER
-        // ========================================================
+        // VS Opponent filter
 
-        if (GM_VIEW === "vsOpp" && oppSelect.value) {
+        if (GM_VIEW === "vsOpp") {
+
+            if (!oppSelect.value) {
+
+                results.innerHTML = `
+                    <p>No opponents found for the selected filters.</p>
+                `;
+
+                return;
+            }
 
             filteredMatches = filteredMatches.filter(match =>
                 norm(match.opponent) === norm(oppSelect.value)
             );
         }
 
-        // ========================================================
-        // REMOVE DUPLICATE MATCHES
-        // Each matchID represents one match per team/player row.
-        // ========================================================
+        // Remove duplicate match rows for team statistics
 
         const matchMap = new Map();
 
@@ -690,13 +887,12 @@ function buildModeTabs(teams, modeMaps) {
             if (!matchMap.has(match.matchID)) {
                 matchMap.set(match.matchID, match);
             }
+
         });
 
         const matches = [...matchMap.values()];
 
-        // ========================================================
-        // NO DATA
-        // ========================================================
+        // No data
 
         if (!matches.length) {
 
@@ -712,9 +908,9 @@ function buildModeTabs(teams, modeMaps) {
             return;
         }
 
-        // ========================================================
+        // ====================================================
         // TEAM STATS
-        // ========================================================
+        // ====================================================
 
         const totalMatches = matches.length;
 
@@ -726,11 +922,9 @@ function buildModeTabs(teams, modeMaps) {
             match.teamScore < match.oppScore
         ).length;
 
-        // ========================================================
+        // ====================================================
         // AVERAGE MATCH LENGTH
-        // Hijack uses durationSec in matches.json.
-        // SND uses duration (round count).
-        // ========================================================
+        // ====================================================
 
         let avgLength = "0";
 
@@ -759,11 +953,12 @@ function buildModeTabs(teams, modeMaps) {
                 : "0 rounds";
         }
 
-        // ========================================================
+        // ====================================================
         // RENDER RESULTS
-        // ========================================================
+        // ====================================================
 
         results.innerHTML = `
+
             <h3 class="mapHeader">
                 ${teams[team].name} —
                 ${map}
@@ -780,19 +975,25 @@ function buildModeTabs(teams, modeMaps) {
                 </div>
 
                 <div class="team-player-wrapper">
+
                     ${renderPlayerTable(
                         team,
                         mode,
                         map,
                         GM_VIEW === "vsOpp" ? oppSelect.value : null
                     )}
+
                 </div>
 
                 <div class="team-footer-stats">
 
-                    <div>Total Matches: ${totalMatches}</div>
+                    <div>
+                        Total Matches: ${totalMatches}
+                    </div>
 
-                    <div>W / L: ${wins} - ${losses}</div>
+                    <div>
+                        W / L: ${wins} - ${losses}
+                    </div>
 
                     <div>
                         ${mode === "snd" ? "Avg Rounds: " : "Avg Length: "}
@@ -800,45 +1001,58 @@ function buildModeTabs(teams, modeMaps) {
                     </div>
 
                 </div>
+
             </div>
         `;
     }
-        // ============================================================
-    // PLAYER TABLE
-    // ============================================================
 
-    function renderPlayerTable(team, mode, map = null, opponent = null) {
+    // ========================================================
+    // PLAYER TABLE
+    // ========================================================
+
+    function renderPlayerTable(
+        team,
+        mode,
+        map = null,
+        opponent = null
+    ) {
 
         let html = `
+
             <table class="playerTable">
+
                 <tr>
+
                     <th>Player</th>
                     <th>Matches</th>
                     <th>Avg Kills</th>
                     <th>Avg Deaths</th>
                     <th>Avg K/D</th>
                     <th>Avg Damage</th>
+
                     ${mode === "snd" ? "<th>Avg First Blood</th>" : ""}
+
                 </tr>
         `;
 
         teams[team].players.forEach(player => {
 
-            let filtered = (window.matchData || []).filter(match =>
+            const filtered = GM_MATCHES.filter(match =>
                 norm(match.team) === norm(team) &&
                 norm(match.mode) === norm(mode) &&
                 (map ? norm(match.map) === norm(map) : true) &&
                 norm(match.player) === norm(player) &&
-                (opponent
-                    ? norm(match.opponent) === norm(opponent)
-                    : true)
+                (
+                    opponent
+                        ? norm(match.opponent) === norm(opponent)
+                        : true
+                )
             );
 
             if (!filtered.length) {
                 return;
             }
 
-            // Count each match once for this player's row.
             const uniqueMatches = new Set(
                 filtered.map(match => match.matchID)
             );
@@ -859,8 +1073,7 @@ function buildModeTabs(teams, modeMaps) {
             );
 
             const totalFB = filtered.reduce(
-                (sum, match) =>
-                    sum + (Number(match.firstBloods) || 0),
+                (sum, match) => sum + (Number(match.firstBloods) || 0),
                 0
             );
 
@@ -882,7 +1095,9 @@ function buildModeTabs(teams, modeMaps) {
                 totalFB / filtered.length;
 
             html += `
+
                 <tr>
+
                     <td>${cap(player)}</td>
 
                     <td>${uniqueMatches.size}</td>
@@ -900,6 +1115,7 @@ function buildModeTabs(teams, modeMaps) {
                             ? `<td>${avgFirstBloods.toFixed(2)}</td>`
                             : ""
                     }
+
                 </tr>
             `;
         });
@@ -909,10 +1125,9 @@ function buildModeTabs(teams, modeMaps) {
         return html;
     }
 
-    // ============================================================
+    // ========================================================
     // MAP 1-3 UI
-    // HARDPOINT / SND / HIJACK
-    // ============================================================
+    // ========================================================
 
     function buildMap13UI() {
 
@@ -920,7 +1135,6 @@ function buildModeTabs(teams, modeMaps) {
 
         map13Wrap.innerHTML = "";
 
-        // Reset selections whenever the interface is rebuilt.
         MAP13.hp = null;
         MAP13.snd = null;
         MAP13.hijack = null;
@@ -928,18 +1142,15 @@ function buildModeTabs(teams, modeMaps) {
         const modes = [
             {
                 key: "hp",
-                label: "Hardpoint",
-                limit: 5
+                label: "Hardpoint"
             },
             {
                 key: "snd",
-                label: "Search & Destroy",
-                limit: 5
+                label: "Search & Destroy"
             },
             {
                 key: "hijack",
-                label: "Hijack",
-                limit: 3
+                label: "Hijack"
             }
         ];
 
@@ -949,9 +1160,9 @@ function buildModeTabs(teams, modeMaps) {
             hijack: false
         };
 
-        // ========================================================
-        // CREATE MAP GRIDS
-        // ========================================================
+        // ====================================================
+        // MAP SELECTION
+        // ====================================================
 
         modes.forEach(({ key, label }) => {
 
@@ -982,11 +1193,13 @@ function buildModeTabs(teams, modeMaps) {
                 btn.className = "gm-map-card";
 
                 btn.innerHTML = `
+
                     <img class="gm-map-thumb"
                          src="maps/${cleanMap}.webp"
                          onerror="this.onerror=null;this.src='maps/${cleanMap}.png'">
 
                     <div class="gm-map-name">${map}</div>
+
                 `;
 
                 btn.onclick = () => {
@@ -995,7 +1208,6 @@ function buildModeTabs(teams, modeMaps) {
 
                     MAP13_SELECTED[key] = true;
 
-                    // Only one selected map per game mode.
                     [...grid.children].forEach(card =>
                         card.classList.remove("active")
                     );
@@ -1019,15 +1231,16 @@ function buildModeTabs(teams, modeMaps) {
             map13Wrap.appendChild(row);
         });
 
-        // ========================================================
+        // ====================================================
         // TEAM SELECTOR AND RUN BUTTON
-        // ========================================================
+        // ====================================================
 
         const teamRow = document.createElement("div");
 
         teamRow.className = "map13-team-row";
 
         teamRow.innerHTML = `
+
             <label class="bp-label">Team</label>
 
             <select id="map13-team"
@@ -1042,6 +1255,7 @@ function buildModeTabs(teams, modeMaps) {
             <div style="color:red; margin-top:8px; font-size:0.9em;">
                 Select one map per game mode to see stats.
             </div>
+
         `;
 
         map13Wrap.appendChild(teamRow);
@@ -1070,10 +1284,10 @@ function buildModeTabs(teams, modeMaps) {
         map13Wrap.querySelector("#map13-run").onclick =
             renderMap13;
     }
-        // ============================================================
+
+    // ========================================================
     // RENDER MAP 1-3 AVERAGES
-    // HARDPOINT / SND / HIJACK
-    // ============================================================
+    // ========================================================
 
     function renderMap13() {
 
@@ -1081,8 +1295,16 @@ function buildModeTabs(teams, modeMaps) {
             return;
         }
 
-        const team = MAP13.team;
+        if (selectedEvents.size === 0) {
 
+            results.innerHTML = `
+                <p>Select at least one event to see statistics.</p>
+            `;
+
+            return;
+        }
+
+        const team = MAP13.team;
         const players = teams[team].players;
 
         const modes = ["hp", "snd", "hijack"];
@@ -1093,9 +1315,9 @@ function buildModeTabs(teams, modeMaps) {
             hijack: "Hijack"
         };
 
-        // ========================================================
+        // ====================================================
         // VALIDATE MAP SELECTIONS
-        // ========================================================
+        // ====================================================
 
         const missingSelections = modes.filter(mode =>
             !MAP13[mode]
@@ -1110,11 +1332,12 @@ function buildModeTabs(teams, modeMaps) {
             return;
         }
 
-        // ========================================================
+        // ====================================================
         // HEADER
-        // ========================================================
+        // ====================================================
 
         let html = `
+
             <div class="map13-team-header"
                  style="text-align:center; margin-top:20px; margin-bottom:20px;">
 
@@ -1127,11 +1350,13 @@ function buildModeTabs(teams, modeMaps) {
                 </div>
 
                 <div style="margin-top:8px;">
+
                     Hardpoint: ${MAP13.hp}
                     |
                     SND: ${MAP13.snd}
                     |
                     Hijack: ${MAP13.hijack}
+
                 </div>
 
             </div>
@@ -1139,18 +1364,20 @@ function buildModeTabs(teams, modeMaps) {
             <table class="playerTable map13Table">
 
                 <tr>
+
                     <th>Player</th>
                     <th>1-3 Avg Kills</th>
                     <th>1-3 Avg Deaths</th>
                     <th>1-3 Avg K/D</th>
                     <th>1-3 Avg Damage</th>
                     <th>Missing</th>
+
                 </tr>
         `;
 
-        // ========================================================
+        // ====================================================
         // PLAYER AVERAGES
-        // ========================================================
+        // ====================================================
 
         players.forEach(player => {
 
@@ -1164,16 +1391,14 @@ function buildModeTabs(teams, modeMaps) {
 
                 const selectedMap = MAP13[mode];
 
-                let filtered = (window.matchData || []).filter(match =>
+                let filtered = GM_MATCHES.filter(match =>
                     norm(match.team) === norm(team) &&
                     norm(match.mode) === norm(mode) &&
                     norm(match.map) === norm(selectedMap) &&
                     norm(match.player) === norm(player)
                 );
 
-                // =================================================
-                // NO DATA FOR THIS MODE
-                // =================================================
+                // No data for selected mode
 
                 if (!filtered.length) {
 
@@ -1182,24 +1407,26 @@ function buildModeTabs(teams, modeMaps) {
                     return;
                 }
 
-                // =================================================
-                // REMOVE DUPLICATE MATCH ROWS
-                // =================================================
+                // Remove duplicate match rows
 
                 const uniqueMatches = new Map();
 
                 filtered.forEach(match => {
 
                     if (!uniqueMatches.has(match.matchID)) {
-                        uniqueMatches.set(match.matchID, match);
+
+                        uniqueMatches.set(
+                            match.matchID,
+                            match
+                        );
+
                     }
+
                 });
 
                 filtered = [...uniqueMatches.values()];
 
-                // =================================================
-                // CALCULATE MODE AVERAGES
-                // =================================================
+                // Calculate mode averages
 
                 const totalKills = filtered.reduce(
                     (sum, match) =>
@@ -1228,39 +1455,35 @@ function buildModeTabs(teams, modeMaps) {
                 const avgDamage =
                     totalDamage / filtered.length;
 
-                // Add the average from each selected mode.
                 sumAvgKills += avgKills;
                 sumAvgDeaths += avgDeaths;
                 sumAvgDamage += avgDamage;
             });
 
-            // ====================================================
+            // =================================================
             // COMBINED K/D
-            // ====================================================
+            // =================================================
 
             const kd = sumAvgDeaths > 0
                 ? sumAvgKills / sumAvgDeaths
                 : 0;
 
-            // ====================================================
+            // =================================================
             // PLAYER ROW
-            // ====================================================
+            // =================================================
 
             html += `
+
                 <tr>
 
                     <td>${cap(player)}</td>
 
                     <td>
-                        ${sumAvgKills > 0
-                            ? sumAvgKills.toFixed(1)
-                            : "0.0"}
+                        ${sumAvgKills.toFixed(1)}
                     </td>
 
                     <td>
-                        ${sumAvgDeaths > 0
-                            ? sumAvgDeaths.toFixed(1)
-                            : "0.0"}
+                        ${sumAvgDeaths.toFixed(1)}
                     </td>
 
                     <td>
@@ -1268,9 +1491,7 @@ function buildModeTabs(teams, modeMaps) {
                     </td>
 
                     <td>
-                        ${sumAvgDamage > 0
-                            ? sumAvgDamage.toFixed(1)
-                            : "0.0"}
+                        ${sumAvgDamage.toFixed(1)}
                     </td>
 
                     <td>
@@ -1283,17 +1504,17 @@ function buildModeTabs(teams, modeMaps) {
             `;
         });
 
-        html += `
-            </table>
-        `;
+        html += `</table>`;
 
         results.innerHTML = html;
     }
 
-    // ============================================================
-    // INITIALIZE MATCH DATA
-    // ============================================================
+    // ========================================================
+    // INITIALIZE
+    // ========================================================
 
+    loadMapGrid();
+    loadTeamButtons();
     loadMatchDataSources();
 
 }

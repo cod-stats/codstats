@@ -139,6 +139,7 @@ async function initPage() {
         // BUILD TABS (no scores passed anymore)
         buildModeTabs(config.teams, config.modes, matches);
         buildLast5Tabs(matches, config.teams, config.modes);
+        initLeaderboard(matches);
 
         // Normalize mapVetos
         const normalizedMapVetos = {};
