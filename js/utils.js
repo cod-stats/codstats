@@ -163,13 +163,15 @@ const glowColors = {
     "thieves": "#e74c3c",
     "faze": "#FF10F0",
     "optic": "#27ae60",
-    "heretics": "#e67e22",
+    "miami": "#e67e22",
     "ravens": "#3498db",
-    "cloud9": "#5dade2",
+    "c9": "#5dade2",
     "g2": "#66356E",
     "m8": "#9b59b6",
     "breach": "#2ecc71",
     "falcons": "#006400",
     "koi": "#8e44ad",
-    "surge": "#00ffff"
+    "surge": "#00ffff",
+    "empire": "#D7BE69",
+    "m80": "#fdff32"
 };
