@@ -1,23 +1,44 @@
 // ============================================================
-// PLAYER LEADERBOARD — EVENTS + DAYS
+// PLAYER LEADERBOARD
+// Active Teams + Events + Days + Dynamic Maps
+// Dynamic Stats + Pagination + No Duplicate Columns
 // ============================================================
 
-function initLeaderboard(matches) {
+function initLeaderboard(matches, teams, modeMaps) {
+
+    const PLAYERS_PER_PAGE = 16;
+    let currentPage = 1;
 
     const container = document.getElementById("tab-leaderboard");
 
-    if (!container || !Array.isArray(matches)) {
-        console.error("Leaderboard: Missing container or match data.");
+    if (!container || !Array.isArray(matches) || !teams || !modeMaps) {
+        console.error("Leaderboard: Missing required data.");
         return;
     }
 
-    const existing = document.getElementById("player-leaderboard");
+    // ========================================================
+    // ACTIVE TEAMS ONLY
+    // ========================================================
 
-    if (existing) existing.remove();
+    const ACTIVE_TEAMS = new Set(
+        Object.keys(teams)
+            .filter(team => teams[team].active === true)
+            .map(team => team.toLowerCase().trim())
+    );
+
+    matches = matches.filter(m =>
+        ACTIVE_TEAMS.has(
+            String(m.team || "").toLowerCase().trim()
+        )
+    );
 
     // ========================================================
     // CREATE LEADERBOARD
     // ========================================================
+
+    const existing = document.getElementById("player-leaderboard");
+
+    if (existing) existing.remove();
 
     const section = document.createElement("div");
 
@@ -81,18 +102,7 @@ function initLeaderboard(matches) {
                 <option value="hijack">Hijack</option>
             </select>
 
-            <select id="lb-stat">
-                <option value="totalKills">Total Kills</option>
-                <option value="avgKills">Average Kills</option>
-                <option value="totalDeaths">Total Deaths</option>
-                <option value="avgDeaths">Average Deaths</option>
-                <option value="avgKD">Average K/D</option>
-                <option value="totalDamage">Total Damage</option>
-                <option value="avgDamage">Average Damage</option>
-                <option value="avgHillTime">Average Hill Time</option>
-                <option value="totalFirstBloods">Total First Bloods</option>
-                <option value="avgFirstBloods">Average First Bloods</option>
-            </select>
+            <select id="lb-stat"></select>
 
         </div>
 
@@ -111,21 +121,71 @@ function initLeaderboard(matches) {
     const results = section.querySelector("#lb-results");
 
     // ========================================================
-    // STAT LABELS
+    // STAT DEFINITIONS
     // ========================================================
 
-    const statLabels = {
-        totalKills: "Total Kills",
-        avgKills: "Average Kills",
-        totalDeaths: "Total Deaths",
-        avgDeaths: "Average Deaths",
-        avgKD: "Average K/D",
-        totalDamage: "Total Damage",
-        avgDamage: "Average Damage",
-        avgHillTime: "Average Hill Time",
-        totalFirstBloods: "Total First Bloods",
-        avgFirstBloods: "Average First Bloods"
-    };
+    const statDefinitions = [
+
+        {
+            key: "totalKills",
+            label: "Total Kills"
+        },
+
+        {
+            key: "avgKills",
+            label: "Average Kills"
+        },
+
+        {
+            key: "totalDeaths",
+            label: "Total Deaths"
+        },
+
+        {
+            key: "avgDeaths",
+            label: "Average Deaths"
+        },
+
+        {
+            key: "avgKD",
+            label: "Average K/D"
+        },
+
+        {
+            key: "totalDamage",
+            label: "Total Damage"
+        },
+
+        {
+            key: "avgDamage",
+            label: "Average Damage"
+        },
+
+        {
+            key: "avgHillTime",
+            label: "Average Hill Time",
+            modes: ["all", "hp"]
+        },
+
+        {
+            key: "totalFirstBloods",
+            label: "Total First Bloods",
+            modes: ["all", "snd"]
+        },
+
+        {
+            key: "avgFirstBloods",
+            label: "Average First Bloods",
+            modes: ["all", "snd"]
+        }
+    ];
+
+    const statLabels = Object.fromEntries(
+        statDefinitions.map(stat => [
+            stat.key,
+            stat.label
+        ])
+    );
 
     // ========================================================
     // FILTER HELPERS
@@ -134,12 +194,6 @@ function initLeaderboard(matches) {
     const eventKey = m => String(m.event || "").trim();
 
     const dayKey = m => String(m.date || "").trim();
-
-    const maps = [
-        ...new Set(
-            matches.map(m => m.map).filter(Boolean)
-        )
-    ].sort();
 
     // ========================================================
     // DATE FORMATTER
@@ -168,11 +222,8 @@ function initLeaderboard(matches) {
     // ========================================================
 
     const eventDropdown = section.querySelector("#lb-event");
-
     const eventSummary = section.querySelector("#lb-event-summary");
-
     const eventAll = section.querySelector("#lb-event-all");
-
     const eventOptions = section.querySelector("#lb-event-options");
 
     const eventValues = [
@@ -184,7 +235,6 @@ function initLeaderboard(matches) {
     eventValues.forEach(event => {
 
         const label = document.createElement("label");
-
         const check = document.createElement("input");
 
         check.type = "checkbox";
@@ -197,7 +247,6 @@ function initLeaderboard(matches) {
         );
 
         eventOptions.appendChild(label);
-
         eventChecks.push(check);
 
         check.addEventListener("change", refreshEvents);
@@ -240,16 +289,13 @@ function initLeaderboard(matches) {
     function refreshEvents() {
 
         updateEventSummary();
-
         render();
     }
 
     eventAll.addEventListener("change", () => {
 
         eventChecks.forEach(check => {
-
             check.checked = eventAll.checked;
-
         });
 
         refreshEvents();
@@ -260,15 +306,9 @@ function initLeaderboard(matches) {
     // ========================================================
 
     const dayDropdown = section.querySelector("#lb-day");
-
     const daySummary = section.querySelector("#lb-day-summary");
-
     const dayAll = section.querySelector("#lb-day-all");
-
     const dayOptions = section.querySelector("#lb-day-options");
-
-    // Retrieve all recorded dates.
-    // Newest dates appear first.
 
     const dayValues = [
         ...new Set(
@@ -281,15 +321,10 @@ function initLeaderboard(matches) {
     dayValues.forEach(day => {
 
         const label = document.createElement("label");
-
         const check = document.createElement("input");
 
         check.type = "checkbox";
         check.value = day;
-
-        // No individual dates selected by default.
-        // This means the date filter is inactive.
-
         check.checked = false;
 
         label.append(
@@ -298,7 +333,6 @@ function initLeaderboard(matches) {
         );
 
         dayOptions.appendChild(label);
-
         dayChecks.push(check);
 
         check.addEventListener("change", refreshDays);
@@ -316,13 +350,9 @@ function initLeaderboard(matches) {
     function updateDaySummary() {
 
         const selectedDays = getSelectedDays();
-
         const count = selectedDays.size;
 
-        // No selected dates means All Days.
-
         dayAll.checked = count === 0;
-
         dayAll.indeterminate = false;
 
         if (count === 0) {
@@ -344,19 +374,13 @@ function initLeaderboard(matches) {
     function refreshDays() {
 
         updateDaySummary();
-
         render();
     }
-
-    // Clicking All Days clears the individual dates
-    // and removes the date restriction.
 
     dayAll.addEventListener("change", () => {
 
         dayChecks.forEach(check => {
-
             check.checked = false;
-
         });
 
         refreshDays();
@@ -367,10 +391,12 @@ function initLeaderboard(matches) {
     // ========================================================
 
     const dropdowns = [
+
         {
             dropdown: eventDropdown,
             summary: eventSummary
         },
+
         {
             dropdown: dayDropdown,
             summary: daySummary
@@ -382,7 +408,6 @@ function initLeaderboard(matches) {
         dropdowns.forEach(({ dropdown }) => {
 
             if (!dropdown.contains(e.target)) {
-
                 dropdown.open = false;
             }
         });
@@ -395,21 +420,60 @@ function initLeaderboard(matches) {
             if (e.key === "Escape") {
 
                 dropdown.open = false;
-
                 summary.focus();
             }
         });
     });
 
     // ========================================================
-    // POPULATE MAPS
+    // DYNAMIC MAP DROPDOWN
     // ========================================================
 
-    maps.forEach(map => {
+    function updateMapOptions() {
 
-        mapSelect.add(new Option(map, map));
+        const mode = modeSelect.value;
+        const previousMap = mapSelect.value;
 
-    });
+        let availableMaps = [];
+
+        if (mode === "all") {
+
+            availableMaps = Object.values(modeMaps)
+                .filter(Array.isArray)
+                .flat();
+
+        } else {
+
+            availableMaps = Array.isArray(modeMaps[mode])
+                ? modeMaps[mode]
+                : [];
+        }
+
+        availableMaps = [
+            ...new Set(
+                availableMaps.filter(map =>
+                    typeof map === "string" && map.trim()
+                )
+            )
+        ].sort((a, b) => a.localeCompare(b));
+
+        mapSelect.innerHTML = "";
+
+        mapSelect.add(
+            new Option("All Maps", "all")
+        );
+
+        availableMaps.forEach(map => {
+
+            mapSelect.add(
+                new Option(map, map)
+            );
+        });
+
+        mapSelect.value = availableMaps.includes(previousMap)
+            ? previousMap
+            : "all";
+    }
 
     // ========================================================
     // FILTER MATCHES
@@ -418,32 +482,20 @@ function initLeaderboard(matches) {
     function getFilteredMatches() {
 
         const selectedEvents = getSelectedEvents();
-
         const selectedDays = getSelectedDays();
 
         return matches.filter(m => {
 
-            // EVENT FILTER
-
             const eventMatch =
                 selectedEvents.has(eventKey(m));
-
-            // OPTIONAL DAY FILTER
-            //
-            // If no dates are selected, every date passes.
-            // Otherwise, only selected dates pass.
 
             const dayMatch =
                 selectedDays.size === 0 ||
                 selectedDays.has(dayKey(m));
 
-            // MAP FILTER
-
             const mapMatch =
                 mapSelect.value === "all" ||
                 m.map === mapSelect.value;
-
-            // MODE FILTER
 
             const modeMatch =
                 modeSelect.value === "all" ||
@@ -497,9 +549,7 @@ function initLeaderboard(matches) {
             p.matches++;
 
             p.totalKills += Number(m.kills) || 0;
-
             p.totalDeaths += Number(m.deaths) || 0;
-
             p.totalDamage += Number(m.damage) || 0;
 
             // HARDPOINT
@@ -507,7 +557,6 @@ function initLeaderboard(matches) {
             if (m.mode === "hp") {
 
                 p.totalHillTime += Number(m.hillTime) || 0;
-
                 p.hillMatches++;
             }
 
@@ -516,21 +565,16 @@ function initLeaderboard(matches) {
             if (m.mode === "snd") {
 
                 p.totalFirstBloods += Number(m.firstBloods) || 0;
-
                 p.sndMatches++;
             }
         });
 
-        // ====================================================
         // CALCULATE AVERAGES
-        // ====================================================
 
         return Object.values(players).map(p => {
 
             const avgKD = p.totalDeaths > 0
-
                 ? p.totalKills / p.totalDeaths
-
                 : p.totalKills;
 
             return {
@@ -562,106 +606,222 @@ function initLeaderboard(matches) {
     }
 
     // ========================================================
-    // UPDATE AVAILABLE STAT CATEGORIES
+    // DYNAMIC STATISTIC DROPDOWN
     // ========================================================
 
     function updateStatOptions() {
 
         const mode = modeSelect.value;
+        const previousStat = statSelect.value;
 
-        const currentStat = statSelect.value;
+        const availableStats = statDefinitions.filter(stat => {
 
-        const hillOption = statSelect.querySelector(
-            'option[value="avgHillTime"]'
+            return !stat.modes ||
+                stat.modes.includes(mode);
+        });
+
+        statSelect.innerHTML = "";
+
+        availableStats.forEach(stat => {
+
+            statSelect.add(
+                new Option(stat.label, stat.key)
+            );
+        });
+
+        const previousAvailable = availableStats.some(stat => {
+
+            return stat.key === previousStat;
+        });
+
+        statSelect.value = previousAvailable
+            ? previousStat
+            : "totalKills";
+    }
+
+   // ============================================================
+// SORT PLAYERS + TIEBREAKERS
+// ============================================================
+
+function sortPlayers(players, stat) {
+
+    const ascending =
+        stat === "totalDeaths" ||
+        stat === "avgDeaths";
+
+    players.sort((a, b) => {
+
+        // PRIMARY SELECTED STATISTIC
+
+        const difference = ascending
+            ? a[stat] - b[stat]
+            : b[stat] - a[stat];
+
+        return (
+            difference ||
+
+            // TIEBREAKER 1: Higher Average Kills
+            (b.avgKills - a.avgKills) ||
+
+            // TIEBREAKER 2: Higher Average Damage
+            (b.avgDamage - a.avgDamage) ||
+
+            // TIEBREAKER 3: Higher K/D
+            (b.avgKD - a.avgKD) ||
+
+            // FINAL TIEBREAKER: Alphabetical
+            a.player.localeCompare(b.player)
         );
+    });
 
-        const totalFirstBloodsOption = statSelect.querySelector(
-            'option[value="totalFirstBloods"]'
-        );
+    return players;
+}
 
-        const avgFirstBloodsOption = statSelect.querySelector(
-            'option[value="avgFirstBloods"]'
-        );
+    // ========================================================
+    // FORMAT STATISTICS
+    // ========================================================
 
-        hillOption.hidden =
-            mode === "snd" ||
-            mode === "hijack";
+    function formatStat(value) {
 
-        totalFirstBloodsOption.hidden =
-            mode === "hp" ||
-            mode === "hijack";
+        return Number(value).toFixed(2);
+    }
 
-        avgFirstBloodsOption.hidden =
-            mode === "hp" ||
-            mode === "hijack";
+    function formatPlayerStat(player, stat) {
+
+        // No Hardpoint statistics
+
+        if (stat === "avgHillTime" && !player.hillMatches) {
+
+            return "-";
+        }
+
+        // No Search & Destroy statistics
 
         if (
-
-            (
-                currentStat === "avgHillTime" &&
-                hillOption.hidden
-            ) ||
-
-            (
-                (
-                    currentStat === "totalFirstBloods" ||
-                    currentStat === "avgFirstBloods"
-                ) &&
-
-                (
-                    totalFirstBloodsOption.hidden ||
-                    avgFirstBloodsOption.hidden
-                )
-            )
-
+            (stat === "totalFirstBloods" ||
+             stat === "avgFirstBloods") &&
+            !player.sndMatches
         ) {
 
-            statSelect.value = "totalKills";
+            return "-";
         }
+
+        // Display totals as whole numbers
+
+        const totalStats = [
+            "totalKills",
+            "totalDeaths",
+            "totalDamage",
+            "totalFirstBloods"
+        ];
+
+        if (totalStats.includes(stat)) {
+
+            return Number(player[stat]).toLocaleString("en-US");
+        }
+
+        // Display averages with two decimal places
+
+        return formatStat(player[stat]);
     }
 
     // ========================================================
-    // SORT PLAYERS
+    // BUILD TABLE COLUMNS
+    // Prevent duplicate statistic columns
     // ========================================================
 
-    function sortPlayers(players, stat) {
+    function getTableColumns(mode, selectedStat) {
 
-        const ascending =
-            stat === "totalDeaths" ||
-            stat === "avgDeaths";
+        const columns = [
 
-        players.sort((a, b) => {
+            {
+                key: "totalKills",
+                label: "TOTAL KILLS"
+            },
 
-            const difference = ascending
+            {
+                key: "totalDeaths",
+                label: "TOTAL DEATHS"
+            },
 
-                ? a[stat] - b[stat]
+            {
+                key: "avgKD",
+                label: "K/D"
+            },
 
-                : b[stat] - a[stat];
+            {
+                key: "totalDamage",
+                label: "TOTAL DAMAGE"
+            },
 
-            return difference ||
-                a.player.localeCompare(b.player);
+            {
+                key: "avgDamage",
+                label: "AVG DAMAGE"
+            }
+        ];
+
+        // HARDPOINT STATISTICS
+
+        if (mode === "all" || mode === "hp") {
+
+            columns.push({
+
+                key: "avgHillTime",
+                label: "AVG HILL TIME"
+            });
+        }
+
+        // SEARCH & DESTROY STATISTICS
+
+        if (mode === "all" || mode === "snd") {
+
+            columns.push(
+
+                {
+                    key: "totalFirstBloods",
+                    label: "TOTAL FIRST BLOODS"
+                },
+
+                {
+                    key: "avgFirstBloods",
+                    label: "AVG FIRST BLOODS"
+                }
+            );
+        }
+
+        // Remove the selected statistic from normal columns.
+        // It will already appear in the highlighted column.
+
+        return columns.filter(column => {
+
+            return column.key !== selectedStat;
         });
-
-        return players;
     }
 
     // ========================================================
     // RENDER LEADERBOARD
     // ========================================================
 
-    function render() {
+    function render(resetPage = true) {
 
-        updateStatOptions();
+        if (resetPage) {
+            currentPage = 1;
+        }
 
+        const mode = modeSelect.value;
         const filteredMatches = getFilteredMatches();
-
         const players = calculatePlayers(filteredMatches);
-
         const stat = statSelect.value;
 
         sortPlayers(players, stat);
 
+        // Build columns without duplicates
+
+        const tableColumns = getTableColumns(mode, stat);
+
+        // ====================================================
         // NO DATA
+        // ====================================================
 
         if (!players.length) {
 
@@ -676,7 +836,36 @@ function initLeaderboard(matches) {
             return;
         }
 
+        // ====================================================
+        // PAGINATION
+        // ====================================================
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(players.length / PLAYERS_PER_PAGE)
+        );
+
+        currentPage = Math.max(
+            1,
+            Math.min(currentPage, totalPages)
+        );
+
+        const startIndex =
+            (currentPage - 1) * PLAYERS_PER_PAGE;
+
+        const endIndex = Math.min(
+            startIndex + PLAYERS_PER_PAGE,
+            players.length
+        );
+
+        const pagePlayers = players.slice(
+            startIndex,
+            endIndex
+        );
+
+        // ====================================================
         // LEADERBOARD TABLE
+        // ====================================================
 
         results.innerHTML = `
 
@@ -694,23 +883,13 @@ function initLeaderboard(matches) {
 
                             <th>MATCHES</th>
 
-                            <th>${statLabels[stat]}</th>
+                            <th>${statLabels[stat].toUpperCase()}</th>
 
-                            <th>KILLS</th>
+                            ${tableColumns.map(column => `
 
-                            <th>DEATHS</th>
+                                <th>${column.label}</th>
 
-                            <th>K/D</th>
-
-                            <th>DAMAGE</th>
-
-                            <th>AVG DAMAGE</th>
-
-                            <th>AVG HILL</th>
-
-                            <th>TOTAL FIRST BLOODS</th>
-
-                            <th>AVG FIRST BLOODS</th>
+                            `).join("")}
 
                         </tr>
 
@@ -718,67 +897,63 @@ function initLeaderboard(matches) {
 
                     <tbody>
 
-                        ${players.map((p, i) => `
+                        ${pagePlayers.map((p, i) => {
 
-                            <tr>
+                            const rank = startIndex + i + 1;
 
-                                <td class="lb-rank">
-                                    ${i + 1}
-                                </td>
+                            const rankColor =
+                                rank === 1 ? "#f4c95d" :
+                                rank === 2 ? "#cbd5e1" :
+                                rank === 3 ? "#cd9566" :
+                                "#64748b";
 
-                                <td class="lb-player">
-                                    ${escapeHTML(p.player)}
-                                </td>
+                            return `
 
-                                <td>
-                                    ${p.matches}
-                                </td>
+                                <tr>
 
-                                <td class="lb-highlight">
-                                    ${formatStat(p[stat])}
-                                </td>
+                                    <td class="lb-rank"
+                                        style="color: ${rankColor};">
 
-                                <td>
-                                    ${p.totalKills}
-                                </td>
+                                        ${rank}
 
-                                <td>
-                                    ${p.totalDeaths}
-                                </td>
+                                    </td>
 
-                                <td>
-                                    ${formatStat(p.avgKD)}
-                                </td>
+                                    <td class="lb-player">
 
-                                <td>
-                                    ${p.totalDamage.toLocaleString()}
-                                </td>
+                                        ${escapeHTML(p.player)}
 
-                                <td>
-                                    ${formatStat(p.avgDamage)}
-                                </td>
+                                    </td>
 
-                                <td>
-                                    ${p.hillMatches
-                                        ? formatStat(p.avgHillTime)
-                                        : "-"}
-                                </td>
+                                    <td>
 
-                                <td>
-                                    ${p.sndMatches
-                                        ? p.totalFirstBloods
-                                        : "-"}
-                                </td>
+                                        ${p.matches}
 
-                                <td>
-                                    ${p.sndMatches
-                                        ? formatStat(p.avgFirstBloods)
-                                        : "-"}
-                                </td>
+                                    </td>
 
-                            </tr>
+                                    <td class="lb-highlight">
 
-                        `).join("")}
+                                        ${formatPlayerStat(p, stat)}
+
+                                    </td>
+
+                                    ${tableColumns.map(column => `
+
+                                        <td>
+
+                                            ${formatPlayerStat(
+                                                p,
+                                                column.key
+                                            )}
+
+                                        </td>
+
+                                    `).join("")}
+
+                                </tr>
+
+                            `;
+
+                        }).join("")}
 
                     </tbody>
 
@@ -787,16 +962,96 @@ function initLeaderboard(matches) {
             </div>
 
         `;
+
+        // ====================================================
+        // PAGINATION CONTROLS
+        // ====================================================
+
+        if (totalPages > 1) {
+
+            results.insertAdjacentHTML("beforeend", `
+
+                <div class="lb-pagination">
+
+                    <div class="lb-page-info">
+
+                        Showing ${startIndex + 1}–${endIndex}
+                        of ${players.length} players
+
+                    </div>
+
+                    <div class="lb-page-buttons">
+
+                        <button
+                            type="button"
+                            data-page="${currentPage - 1}"
+                            ${currentPage === 1
+                                ? "disabled"
+                                : ""}
+                        >
+                            Previous
+                        </button>
+
+                        ${Array.from(
+                            { length: totalPages },
+                            (_, i) => {
+
+                                const page = i + 1;
+
+                                return `
+
+                                    <button
+                                        type="button"
+                                        data-page="${page}"
+                                        class="${page === currentPage
+                                            ? "active"
+                                            : ""}"
+                                        ${page === currentPage
+                                            ? 'aria-current="page"'
+                                            : ""}
+                                    >
+                                        ${page}
+                                    </button>
+
+                                `;
+                            }
+                        ).join("")}
+
+                        <button
+                            type="button"
+                            data-page="${currentPage + 1}"
+                            ${currentPage === totalPages
+                                ? "disabled"
+                                : ""}
+                        >
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `);
+
+            results.querySelectorAll(
+                ".lb-pagination button"
+            ).forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    if (button.disabled) return;
+
+                    currentPage = Number(button.dataset.page);
+
+                    render(false);
+                });
+            });
+        }
     }
 
     // ========================================================
-    // FORMAT HELPERS
+    // ESCAPE HTML
     // ========================================================
-
-    function formatStat(value) {
-
-        return Number(value).toFixed(2);
-    }
 
     function escapeHTML(value) {
 
@@ -819,13 +1074,22 @@ function initLeaderboard(matches) {
     // FILTER EVENT LISTENERS
     // ========================================================
 
-    [
-        mapSelect,
-        modeSelect,
-        statSelect
-    ].forEach(select => {
+    mapSelect.addEventListener("change", () => {
 
-        select.addEventListener("change", render);
+        render();
+    });
+
+    modeSelect.addEventListener("change", () => {
+
+        updateMapOptions();
+        updateStatOptions();
+
+        render();
+    });
+
+    statSelect.addEventListener("change", () => {
+
+        render();
     });
 
     // ========================================================
@@ -833,13 +1097,19 @@ function initLeaderboard(matches) {
     // ========================================================
 
     updateEventSummary();
-
     updateDaySummary();
+    updateMapOptions();
+    updateStatOptions();
 
     render();
 
     console.log(
         "%c✔ PLAYER LEADERBOARD INITIALIZED",
         "color: #33ff33; font-size: 14px;"
+    );
+
+    console.log(
+        "Leaderboard active teams:",
+        [...ACTIVE_TEAMS]
     );
 }

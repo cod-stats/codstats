@@ -62,7 +62,7 @@
       },
       "omit": {
         "name": "Omit",
-        "active": false,
+        "active": true,
         "players": ["lunarz", "iconz", "gio", "nate"]
       },
       "roc": {
@@ -72,7 +72,7 @@
       },
       "huntsmen": {
         "name": "Huntsmen",
-        "active": false,
+        "active": true,
         "players": ["swooty", "mince", "purj", "tkay"]
       },
       "p7": {
@@ -89,6 +89,16 @@
         "name": "Telluride Bush Gaming",
         "active": false,
         "players": ["aspekt", "exceed", "skil", "ojohnny"]
+      },
+      "m8pink": {
+        "name": "Gentle Pink",
+        "active": true,
+        "players": ["prodahh", "kb", "manny", "ruper"]
+      },
+      "m8green": {
+        "name": "Gentle Green",
+        "active": true,
+        "players": ["craze", "diamondcon", "flames", "gwinn"]
       }
     },
   
