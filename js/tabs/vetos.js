@@ -1,57 +1,161 @@
 // ============================================================
-// MAP VETOS — PICK/BAN + WIN RATES
+// MAP VETOS — EVENTS + PICK/BAN + WIN RATES
 // ============================================================
 
-function norm(v) {
-    return String(v).toLowerCase().trim();
+function vetoNorm(value) {
+    return String(value ?? "").toLowerCase().trim();
+}
+
+function vetoEventName(record) {
+    return String(record.event || "").trim();
+}
+
+function vetoEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// ============================================================
+// NORMALIZE VETO HISTORY
+// ============================================================
+
+function normalizeVetoHistory(mapVetos) {
+
+    if (Array.isArray(mapVetos)) {
+        return mapVetos.filter(record =>
+            record && typeof record === "object"
+        );
+    }
+
+    const history = [];
+
+    Object.entries(mapVetos || {}).forEach(([key, records]) => {
+
+        if (!Array.isArray(records)) return;
+
+        const [teamA, teamB] = key.split(":");
+
+        records.forEach(record => {
+
+            if (!record || typeof record !== "object")
+                return;
+
+            history.push({
+                ...record,
+                teamA: record.teamA || teamA,
+                teamB: record.teamB || teamB,
+                event: record.event || "",
+                date: record.date || "",
+                format: record.format || "BO5"
+            });
+        });
+    });
+
+    return history;
 }
 
 // ============================================================
 // BUILD VETO STATS
 // ============================================================
+
 function buildVetoStats(mapVetos) {
 
-    const stats = {};
+    const stats = Object.create(null);
 
-    Object.values(mapVetos).forEach(matchups => {
+    const history = normalizeVetoHistory(mapVetos);
 
-        if (!Array.isArray(matchups)) return;
+    function addStat(team, mode, map, action) {
 
-        matchups.forEach(set => {
+        team = vetoNorm(team);
+        mode = vetoNorm(mode);
+        map = vetoNorm(map);
 
-            ["hp", "snd", "hijack"].forEach(mode => {
+        if (!team || !mode || !map) return;
 
-                const vetos = set[mode];
+        if (!stats[team]) {
+            stats[team] = Object.create(null);
+        }
 
-                if (!Array.isArray(vetos)) return;
+        if (!stats[team][mode]) {
+            stats[team][mode] = Object.create(null);
+        }
 
-                vetos.forEach(v => {
+        if (!stats[team][mode][map]) {
 
-                    const team = norm(v.team);
-                    const map = v.map;
-                    const type = norm(v.type);
+            stats[team][mode][map] = {
+                pick: 0,
+                ban: 0,
+                remaining: 0
+            };
+        }
 
-                    if (!team || !map) return;
+        stats[team][mode][map][action]++;
+    }
 
-                    if (type !== "pick" && type !== "ban") return;
+    history.forEach(record => {
 
-                    if (!stats[team]) {
-                        stats[team] = {};
-                    }
+        ["hp", "snd", "hijack"].forEach(mode => {
 
-                    if (!stats[team][mode]) {
-                        stats[team][mode] = {};
-                    }
+            const vetos = record[mode];
 
-                    if (!stats[team][mode][map]) {
-                        stats[team][mode][map] = {
-                            pick: 0,
-                            ban: 0
-                        };
-                    }
+            if (!Array.isArray(vetos)) return;
 
-                    stats[team][mode][map][type]++;
-                });
+            vetos.forEach(veto => {
+
+                if (!veto) return;
+
+                const team = vetoNorm(veto.team);
+                const map = veto.map;
+
+                const action = vetoNorm(
+                    veto.action || veto.type
+                );
+
+                if (!map) return;
+
+                // NORMAL PICKS AND BANS
+
+                if (
+                    action === "pick" ||
+                    action === "ban"
+                ) {
+
+                    addStat(
+                        team,
+                        mode,
+                        map,
+                        action
+                    );
+                }
+
+                // HIJACK REMAINING MAP
+                // COUNT FOR BOTH TEAMS
+
+                else if (
+                    mode === "hijack" &&
+                    action === "remaining"
+                ) {
+
+                    const participants = new Set([
+                        vetoNorm(record.teamA),
+                        vetoNorm(record.teamB)
+                    ]);
+
+                    participants.forEach(participant => {
+
+                        addStat(
+                            participant,
+                            mode,
+                            map,
+                            "remaining"
+                        );
+                    });
+                }
             });
         });
     });
@@ -60,22 +164,24 @@ function buildVetoStats(mapVetos) {
 }
 
 // ============================================================
-// BUILD OVERALL WIN RATES — TEAM PER MATCH
+// BUILD OVERALL WIN RATES
 // ============================================================
+
 function buildOverallWinRates(matches) {
 
-    const stats = {};
-
-    // Track processed match + team combinations
+    const stats = Object.create(null);
     const counted = new Set();
 
     matches.forEach(m => {
 
-        const team = norm(m.team);
-        const mode = norm(m.mode);
-        const map = m.map;
+        const team = vetoNorm(m.team);
+        const mode = vetoNorm(m.mode);
+        const map = vetoNorm(m.map);
 
-        // Unique key per match and team
+        if (!team || !mode || !map) return;
+
+        if (m.matchID == null) return;
+
         const key = `${m.matchID}_${team}`;
 
         if (counted.has(key)) return;
@@ -83,173 +189,493 @@ function buildOverallWinRates(matches) {
         counted.add(key);
 
         if (!stats[team]) {
-            stats[team] = {};
+            stats[team] = Object.create(null);
         }
 
         if (!stats[team][mode]) {
-            stats[team][mode] = {};
+            stats[team][mode] = Object.create(null);
         }
 
         if (!stats[team][mode][map]) {
+
             stats[team][mode][map] = {
                 wins: 0,
                 losses: 0
             };
         }
 
-        if (Number(m.teamScore) > Number(m.oppScore)) {
+        if (
+            Number(m.teamScore) >
+            Number(m.oppScore)
+        ) {
+
             stats[team][mode][map].wins++;
+
         } else {
+
             stats[team][mode][map].losses++;
         }
     });
 
-    // Calculate win percentage and W/L record
     Object.values(stats).forEach(team => {
 
         Object.values(team).forEach(mode => {
 
-            Object.entries(mode).forEach(([mapName, map]) => {
+            Object.values(mode).forEach(map => {
 
-                const total = map.wins + map.losses;
+                const total =
+                    map.wins + map.losses;
 
                 map.winRate = total
-                    ? Math.round((map.wins / total) * 100)
-                    : 50;
+                    ? Math.round(
+                        (map.wins / total) * 100
+                    )
+                    : null;
 
-                map.WL = `${map.wins} - ${map.losses}`;
+                map.WL =
+                    `${map.wins} - ${map.losses}`;
             });
         });
     });
 
     return stats;
 }
+
 // ============================================================
 // MAP VETOS UI
 // ============================================================
-function loadVetos(mapVetos, teams, matches, modeMaps) {
+
+function loadVetos(
+    mapVetos,
+    teams,
+    matches,
+    modeMaps
+) {
 
     const root = document.getElementById("tab-vetos");
 
     if (!root) return;
 
-    root.innerHTML = `<div id="vetos-number"></div>`;
+    const history = normalizeVetoHistory(mapVetos);
 
-    const numberDiv = document.getElementById("vetos-number");
+    matches = Array.isArray(matches)
+        ? matches
+        : [];
 
-    const vetoStats = buildVetoStats(mapVetos);
-    const winRates = buildOverallWinRates(matches);
+    let vetoStats = {};
+    let winRates = {};
 
-    // ================= TEAM SELECTORS =================
-    const teamASelect = document.createElement("select");
-    teamASelect.id = "teamA-number";
+    let currentMode = "hp";
 
-    const teamBSelect = document.createElement("select");
-    teamBSelect.id = "teamB-number";
+    // ========================================================
+    // BUILD UI
+    // ========================================================
 
-    const ACTIVE_TEAMS = Object.entries(teams)
-        .filter(([_, team]) => team.active);
+    root.innerHTML = `
 
-    ACTIVE_TEAMS.forEach(([key, team]) => {
+        <div id="vetos-number">
 
-        const k = key.toLowerCase();
+            <div class="vetos-selectors">
 
-        teamASelect.innerHTML +=
-            `<option value="${k}">${team.name}</option>`;
+                <div class="vetos-select">
+                    <label>Team A</label>
+                    <select id="teamA-number"></select>
+                </div>
 
-        teamBSelect.innerHTML +=
-            `<option value="${k}">${team.name}</option>`;
-    });
+                <div class="vetos-select">
+                    <label>Team B</label>
+                    <select id="teamB-number"></select>
+                </div>
 
-    numberDiv.innerHTML = `
-        <div class="vetos-selectors">
-
-            <div class="vetos-select">
-                <label>Team A</label>
             </div>
 
-            <div class="vetos-select">
-                <label>Team B</label>
+            <div class="vetos-mode-toggles">
+
+                <button data-mode="hp" class="active">
+                    HP
+                </button>
+
+                <button data-mode="snd">
+                    SND
+                </button>
+
+                <button data-mode="hijack">
+                    HIJACK
+                </button>
+
             </div>
 
+            <div class="veto-event-filter">
+
+                <label class="bp-label">
+                    Events:
+                </label>
+
+                <details
+                    id="veto-event"
+                    class="veto-event-dropdown"
+                >
+
+                    <summary id="veto-event-summary">
+                        All Events
+                    </summary>
+
+                    <div class="veto-event-panel">
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                id="veto-event-all"
+                                checked
+                            >
+                            Select All
+                        </label>
+
+                        <div id="veto-event-options"></div>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+            <div id="vetos-number-output"></div>
+
         </div>
-
-        <div class="vetos-mode-toggles">
-
-            <button data-mode="hp" class="active">
-                HP
-            </button>
-
-            <button data-mode="snd">
-                SND
-            </button>
-
-            <button data-mode="hijack">
-                HIJACK
-            </button>
-
-        </div>
-
-        <div id="vetos-number-output"></div>
     `;
 
-    numberDiv
-        .querySelector(
-            ".vetos-selectors .vetos-select:nth-child(1)"
-        )
-        .appendChild(teamASelect);
+    const teamASelect = root.querySelector(
+        "#teamA-number"
+    );
 
-    numberDiv
-        .querySelector(
-            ".vetos-selectors .vetos-select:nth-child(2)"
-        )
-        .appendChild(teamBSelect);
+    const teamBSelect = root.querySelector(
+        "#teamB-number"
+    );
 
-    const output = document.getElementById("vetos-number-output");
+    const output = root.querySelector(
+        "#vetos-number-output"
+    );
 
-    const modeButtons = numberDiv.querySelectorAll(
+    const modeButtons = root.querySelectorAll(
         ".vetos-mode-toggles button"
     );
 
-    // ================= RENDER MODE =================
+    // ========================================================
+    // ACTIVE TEAMS
+    // ========================================================
+
+    const ACTIVE_TEAMS = Object.entries(teams || {})
+        .filter(([key, team]) => team.active === true);
+
+    ACTIVE_TEAMS.forEach(([key, team]) => {
+
+        const k = vetoNorm(key);
+
+        teamASelect.add(
+            new Option(team.name || key, k)
+        );
+
+        teamBSelect.add(
+            new Option(team.name || key, k)
+        );
+    });
+
+    // DEFAULT TO TWO DIFFERENT TEAMS
+
+    if (teamBSelect.options.length > 1) {
+        teamBSelect.selectedIndex = 1;
+    }
+
+    // ========================================================
+    // EVENT FILTER
+    // ========================================================
+
+    const eventDropdown = root.querySelector(
+        "#veto-event"
+    );
+
+    const eventSummary = root.querySelector(
+        "#veto-event-summary"
+    );
+
+    const eventAll = root.querySelector(
+        "#veto-event-all"
+    );
+
+    const eventOptions = root.querySelector(
+        "#veto-event-options"
+    );
+
+    // ========================================================
+    // GET EVENTS ONLY FROM MAPVETOS.JSON
+    //
+    // DO NOT INCLUDE EVENTS FROM MATCHES.JSON
+    // ========================================================
+
+    const events = [
+        ...new Set(
+            history.map(vetoEventName)
+        )
+    ].sort((a, b) => a.localeCompare(b));
+
+    let selectedEvents = new Set(events);
+
+    const eventChecks = [];
+
+    // ========================================================
+    // BUILD EVENT CHECKBOXES
+    // ========================================================
+
+    events.forEach(event => {
+
+        const label = document.createElement("label");
+
+        const check = document.createElement("input");
+
+        check.type = "checkbox";
+        check.value = event;
+        check.checked = true;
+
+        label.append(
+            check,
+            document.createTextNode(
+                event || "Unassigned Event"
+            )
+        );
+
+        eventOptions.appendChild(label);
+
+        eventChecks.push(check);
+
+        check.addEventListener(
+            "change",
+            refreshEvents
+        );
+    });
+
+    // ========================================================
+    // UPDATE EVENT SUMMARY
+    // ========================================================
+
+    function updateEventSummary() {
+
+        const count = selectedEvents.size;
+
+        eventAll.checked =
+            count > 0 &&
+            count === eventChecks.length;
+
+        eventAll.indeterminate =
+            count > 0 &&
+            count < eventChecks.length;
+
+        if (count === 0) {
+
+            eventSummary.textContent =
+                "No Events Selected";
+
+        } else if (
+            count === eventChecks.length
+        ) {
+
+            eventSummary.textContent =
+                "All Events";
+
+        } else {
+
+            eventSummary.textContent =
+                `${count} Event${count === 1 ? "" : "s"} Selected`;
+        }
+    }
+
+    // ========================================================
+    // APPLY EVENT FILTER
+    // ========================================================
+
+    function applyEventFilter() {
+
+        // FILTER VETO HISTORY
+
+        const filteredVetos = history.filter(record =>
+            selectedEvents.has(
+                vetoEventName(record)
+            )
+        );
+
+        // FILTER MATCHES FOR WIN RATE CALCULATIONS
+
+        const filteredMatches = matches.filter(match =>
+            selectedEvents.has(
+                vetoEventName(match)
+            )
+        );
+
+        vetoStats = buildVetoStats(
+            filteredVetos
+        );
+
+        winRates = buildOverallWinRates(
+            filteredMatches
+        );
+    }
+
+    // ========================================================
+    // REFRESH EVENTS
+    // ========================================================
+
+    function refreshEvents() {
+
+        selectedEvents = new Set(
+            eventChecks
+                .filter(check => check.checked)
+                .map(check => check.value)
+        );
+
+        updateEventSummary();
+
+        applyEventFilter();
+
+        renderMode(currentMode);
+    }
+
+    // ========================================================
+    // SELECT ALL EVENTS
+    // ========================================================
+
+    eventAll.addEventListener("change", () => {
+
+        eventChecks.forEach(check => {
+
+            check.checked = eventAll.checked;
+        });
+
+        refreshEvents();
+    });
+
+    // ========================================================
+    // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+    // ========================================================
+
+    document.addEventListener("click", event => {
+
+        if (!eventDropdown.contains(event.target)) {
+
+            eventDropdown.open = false;
+        }
+    });
+
+    // ========================================================
+    // CLOSE DROPDOWN WITH ESCAPE
+    // ========================================================
+
+    eventDropdown.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+
+            eventDropdown.open = false;
+
+            eventSummary.focus();
+        }
+    });
+
+    // ========================================================
+    // FORMAT WIN RATE
+    // ========================================================
+
+    function formatWinRate(stats) {
+
+        if (
+            !stats ||
+            stats.winRate == null
+        ) {
+            return "—";
+        }
+
+        return `${stats.winRate}%`;
+    }
+
+    // ========================================================
+    // RENDER MODE
+    // ========================================================
+
     function renderMode(mode) {
+
+        currentMode = mode;
 
         const tA = teamASelect.value;
         const tB = teamBSelect.value;
 
+        // VALIDATE TEAMS
+
         if (!tA || !tB || tA === tB) {
 
-            output.innerHTML =
-                `<p>Select two different teams.</p>`;
+            output.innerHTML = `
+                <p class="noData">
+                    Select two different teams.
+                </p>
+            `;
 
             return;
         }
 
-        const mapPool = modeMaps[mode];
+        // VALIDATE EVENTS
 
-        if (!Array.isArray(mapPool)) {
+        if (!selectedEvents.size) {
 
-            output.innerHTML =
-                `<p>No maps found for this mode.</p>`;
+            output.innerHTML = `
+                <p class="noData">
+                    ${events.length
+                        ? "Select at least one event."
+                        : "No veto event data found."}
+                </p>
+            `;
+
+            return;
+        }
+
+        // VALIDATE MAP POOL
+
+        const mapPool = modeMaps?.[mode];
+
+        if (
+            !Array.isArray(mapPool) ||
+            !mapPool.length
+        ) {
+
+            output.innerHTML = `
+                <p class="noData">
+                    No maps found for this mode.
+                </p>
+            `;
 
             return;
         }
 
         output.innerHTML = "";
 
-        // ============== HEADER ==============
+        const isHijack = mode === "hijack";
+
+        // ====================================================
+        // TEAM HEADER
+        // ====================================================
+
         const header = document.createElement("div");
 
         header.className = "veto-row header";
 
         header.innerHTML = `
+
             <div class="team-column">
 
-                <img src="logos/${tA}.png"
-                     class="team-logo"
-                     onerror="this.onerror=null;this.src='logos/${tA}.webp'">
+                <img
+                    src="logos/${vetoEscape(tA)}.png"
+                    class="team-logo"
+                    onerror="this.onerror=null;this.src='logos/${vetoEscape(tA)}.webp'"
+                >
 
-                <span>${teams[tA]?.name || tA}</span>
+                <span>
+                    ${vetoEscape(teams[tA]?.name || tA)}
+                </span>
 
             </div>
 
@@ -259,83 +685,144 @@ function loadVetos(mapVetos, teams, matches, modeMaps) {
 
             <div class="team-column">
 
-                <img src="logos/${tB}.png"
-                     class="team-logo"
-                     onerror="this.onerror=null;this.src='logos/${tB}.webp'">
+                <img
+                    src="logos/${vetoEscape(tB)}.png"
+                    class="team-logo"
+                    onerror="this.onerror=null;this.src='logos/${vetoEscape(tB)}.webp'"
+                >
 
-                <span>${teams[tB]?.name || tB}</span>
+                <span>
+                    ${vetoEscape(teams[tB]?.name || tB)}
+                </span>
 
             </div>
         `;
 
         output.appendChild(header);
 
-        // ============== MAP ROWS ==============
+        // ====================================================
+        // MAP ROWS
+        // ====================================================
+
         mapPool.forEach(map => {
 
-            const picksA =
-                vetoStats?.[tA]?.[mode]?.[map]?.pick || 0;
+            const mapKey = vetoNorm(map);
 
-            const bansA =
-                vetoStats?.[tA]?.[mode]?.[map]?.ban || 0;
+            // TEAM A VETO STATS
 
-            const picksB =
-                vetoStats?.[tB]?.[mode]?.[map]?.pick || 0;
+            const statsA =
+                vetoStats?.[tA]?.[mode]?.[mapKey] ||
+                {
+                    pick: 0,
+                    ban: 0,
+                    remaining: 0
+                };
 
-            const bansB =
-                vetoStats?.[tB]?.[mode]?.[map]?.ban || 0;
+            // TEAM B VETO STATS
+
+            const statsB =
+                vetoStats?.[tB]?.[mode]?.[mapKey] ||
+                {
+                    pick: 0,
+                    ban: 0,
+                    remaining: 0
+                };
+
+            // TEAM A WIN RATES
 
             const sA =
-                winRates?.[tA]?.[mode]?.[map] ||
-                { WL: "0 - 0", winRate: 50 };
+                winRates?.[tA]?.[mode]?.[mapKey] ||
+                {
+                    WL: "0 - 0",
+                    winRate: null
+                };
+
+            // TEAM B WIN RATES
 
             const sB =
-                winRates?.[tB]?.[mode]?.[map] ||
-                { WL: "0 - 0", winRate: 50 };
+                winRates?.[tB]?.[mode]?.[mapKey] ||
+                {
+                    WL: "0 - 0",
+                    winRate: null
+                };
+
+            // MAP IMAGE
 
             const cleanMap = map
                 .toLowerCase()
                 .replace(/\s+/g, "");
+
+            // HIJACK USES REMAINING
+            // HP AND SND USE PICKED
+
+            const label = isHijack
+                ? "REMAINING"
+                : "PICKED";
+
+            const countA = isHijack
+                ? statsA.remaining
+                : statsA.pick;
+
+            const countB = isHijack
+                ? statsB.remaining
+                : statsB.pick;
 
             const row = document.createElement("div");
 
             row.className = "veto-row";
 
             row.innerHTML = `
+
                 <div class="team-column">
 
-                    <div>PICKED: ${picksA}</div>
+                    <div>
+                        ${label}: ${countA}
+                    </div>
 
-                    <div>BANNED: ${bansA}</div>
+                    <div>
+                        BANNED: ${statsA.ban}
+                    </div>
 
-                    <div>W/L: ${sA.WL}</div>
+                    <div>
+                        W/L: ${sA.WL}
+                    </div>
 
                     <div class="wr">
-                        WinRate: ${sA.winRate}%
+                        WinRate: ${formatWinRate(sA)}
                     </div>
 
                 </div>
 
                 <div class="map-column">
 
-                    <img src="maps/${cleanMap}.webp"
-                         class="map-image"
-                         onerror="this.onerror=null;this.src='maps/${cleanMap}.png'">
+                    <img
+                        src="maps/${vetoEscape(cleanMap)}.webp"
+                        class="map-image"
+                        onerror="this.onerror=null;this.src='maps/${vetoEscape(cleanMap)}.png'"
+                    >
 
-                    <span>${map}</span>
+                    <span>
+                        ${vetoEscape(map)}
+                    </span>
 
                 </div>
 
                 <div class="team-column">
 
-                    <div>PICKED: ${picksB}</div>
+                    <div>
+                        ${label}: ${countB}
+                    </div>
 
-                    <div>BANNED: ${bansB}</div>
+                    <div>
+                        BANNED: ${statsB.ban}
+                    </div>
 
-                    <div>W/L: ${sB.WL}</div>
+                    <div>
+                        W/L: ${sB.WL}
+                    </div>
 
                     <div class="wr">
-                        WinRate: ${sB.winRate}%
+                        WinRate: ${formatWinRate(sB)}
                     </div>
 
                 </div>
@@ -345,34 +832,51 @@ function loadVetos(mapVetos, teams, matches, modeMaps) {
         });
     }
 
-    // ================= DEFAULT RENDER =================
-    renderMode("hp");
+    // ========================================================
+    // MODE TOGGLES
+    // ========================================================
 
-    // ================= MODE TOGGLES =================
-    modeButtons.forEach(btn => {
+    modeButtons.forEach(button => {
 
-        btn.onclick = () => {
+        button.addEventListener("click", () => {
 
-            modeButtons.forEach(b =>
-                b.classList.remove("active")
-            );
+            modeButtons.forEach(btn => {
 
-            btn.classList.add("active");
+                btn.classList.remove("active");
+            });
 
-            renderMode(btn.dataset.mode);
-        };
+            button.classList.add("active");
+
+            renderMode(button.dataset.mode);
+        });
     });
 
-    // ================= TEAM DROPDOWNS =================
-    const renderSelectedMode = () => {
+    // ========================================================
+    // TEAM DROPDOWNS
+    // ========================================================
 
-        const activeButton = numberDiv.querySelector(
-            ".vetos-mode-toggles .active"
-        );
+    teamASelect.addEventListener("change", () => {
 
-        renderMode(activeButton?.dataset.mode || "hp");
-    };
+        renderMode(currentMode);
+    });
 
-    teamASelect.onchange = renderSelectedMode;
-    teamBSelect.onchange = renderSelectedMode;
+    teamBSelect.addEventListener("change", () => {
+
+        renderMode(currentMode);
+    });
+
+    // ========================================================
+    // INITIALIZE
+    // ========================================================
+
+    updateEventSummary();
+
+    applyEventFilter();
+
+    renderMode("hp");
+
+    console.log(
+        "%c✔ MAP VETOS INITIALIZED",
+        "color: #33ff33; font-size: 14px;"
+    );
 }
