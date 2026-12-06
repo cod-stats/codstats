@@ -7,22 +7,22 @@
       },
       "faze": {
         "name": "Faze Vegas",
-        "active": true,
+        "active": false,
         "players": ["scrap", "hydra", "alluka", "simp"]
       },
       "optic": {
         "name": "Optic Texas",
-        "active": true,
+        "active": false,
         "players": ["dashy", "huke", "mercules", "shotzzy"]
       },
       "miami": {
         "name": "Miami Heretics",
-        "active": true,
+        "active": false,
         "players": ["mettalz", "reeal", "snoopy", "super"]
       },
       "ravens": {
         "name": "Carolina Royale Ravens",
-        "active": true,
+        "active": false,
         "players": ["nejra", "owakening", "renegade", "skyz"]
       },
       "c9": {
@@ -32,7 +32,7 @@
       },
       "empire": {
         "name": "Houston Empire",
-        "active": true,
+        "active": false,
         "players": ["prolute", "tjhaly", "spart", "abe"]
       },
       "m8": {
@@ -52,17 +52,17 @@
       },
       "koi": {
         "name": "Toronto KOI",
-        "active": true,
+        "active": false,
         "players": ["cleanx", "renkor", "ethan", "kips"]
       },
       "surge": {
         "name": "Vancouver Surge",
-        "active": true,
+        "active": false,
         "players": ["vik", "nemensions", "wevy", "mamba"]
       },
       "omit": {
         "name": "Omit",
-        "active": true,
+        "active": false,
         "players": ["lunarz", "iconz", "gio", "nate"]
       },
       "roc": {
@@ -92,7 +92,7 @@
       },
       "m8pink": {
         "name": "Gentle Pink",
-        "active": true,
+        "active": false,
         "players": ["prodahh", "kb", "manny", "ruper"]
       },
       "m8green": {
