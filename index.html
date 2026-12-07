@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 
-<body onload="initPage()">
+<body>
 
 <h1 class="page-title">Call Of Duty</h1>
 <h1 class="page-title">Modern Warfare 4</h1>
@@ -21,12 +21,13 @@
      TAB BAR
 ============================================================ -->
 <div class="tab-bar">
-    <div class="tab active" data-tab="modes">AVG STATS</div>
-    <div class="tab" data-tab="last5">LAST 10 MATCHES</div>
-    <div class="tab" data-tab="vetos">MAP VETOS</div>
-    <div class="tab" data-tab="leaderboard">LEADERBOARD</div>
-    <div id="tab-underline"></div>
-</div>
+     <div class="tab active" data-tab="modes">AVG STATS</div>
+     <div class="tab" data-tab="last5">LAST 10 MATCHES</div>
+     <div class="tab" data-tab="vetos">MAP VETOS</div>
+     <div class="tab" data-tab="leaderboard">LEADERBOARD</div>
+     <div class="tab" data-tab="series">SERIES</div>
+     <div id="tab-underline"></div>
+ </div>
 
 <!-- ============================================================
      TAB CONTENT AREAS
@@ -35,6 +36,7 @@
 <div id="tab-last5" class="tab-content"></div>
 <div id="tab-vetos" class="tab-content"></div>
 <div id="tab-leaderboard" class="tab-content"></div>
+<div id="tab-series" class="tab-content"></div>
 
 <!-- ============================================================
      CORE UTILITIES
@@ -47,14 +49,13 @@
 <script src="js/tabs/modes.js"></script>
 <script src="js/tabs/last5.js"></script>
 <script src="js/tabs/vetos.js"></script>
-<script src="js/tabs/lan.js"></script>
 <script src="js/tabs/leaderboard.js"></script>
-
+<script src="js/tabs/series.js"></script>
 
 <!-- ============================================================
      MAIN INITIALIZER — init.js ONLY
 ============================================================ -->
-<script src="js/init.js?v=1006"></script>
+<script src="js/init.js?v=1007"></script>
 
 <!-- ============================================================
      DISCLAIMER (FAN-MADE)

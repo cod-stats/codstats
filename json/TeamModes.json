@@ -7,12 +7,12 @@
       },
       "faze": {
         "name": "Faze Vegas",
-        "active": false,
+        "active": true,
         "players": ["scrap", "hydra", "alluka", "simp"]
       },
       "optic": {
         "name": "Optic Texas",
-        "active": false,
+        "active": true,
         "players": ["dashy", "huke", "mercules", "shotzzy"]
       },
       "miami": {
@@ -27,12 +27,12 @@
       },
       "c9": {
         "name": "Cloud9 New York",
-        "active": true,
+        "active": false,
         "players": ["insight", "pred", "lurqxx", "cammy"]
       },
       "empire": {
         "name": "Houston Empire",
-        "active": false,
+        "active": true,
         "players": ["prolute", "tjhaly", "spart", "abe"]
       },
       "m8": {
@@ -47,17 +47,17 @@
       },
       "falcons": {
         "name": "Riyadh Falcons",
-        "active": true,
+        "active": false,
         "players": ["kremp", "sib", "cellium", "kismet"]
       },
       "koi": {
         "name": "Toronto KOI",
-        "active": false,
+        "active": true,
         "players": ["cleanx", "renkor", "ethan", "kips"]
       },
       "surge": {
         "name": "Vancouver Surge",
-        "active": false,
+        "active": true,
         "players": ["vik", "nemensions", "wevy", "mamba"]
       },
       "omit": {
@@ -72,7 +72,7 @@
       },
       "huntsmen": {
         "name": "Huntsmen",
-        "active": true,
+        "active": false,
         "players": ["swooty", "mince", "purj", "tkay"]
       },
       "p7": {
@@ -97,7 +97,7 @@
       },
       "m8green": {
         "name": "Gentle Green",
-        "active": true,
+        "active": false,
         "players": ["craze", "diamondcon", "flames", "gwinn"]
       }
     },

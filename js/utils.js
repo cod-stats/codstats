@@ -160,7 +160,7 @@ const modeNames = {
 };
 
 const glowColors = {
-    "thieves": "#e74c3c",
+    "thieves": "#FF0000",
     "faze": "#FF10F0",
     "optic": "#27ae60",
     "miami": "#e67e22",
