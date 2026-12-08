@@ -2180,7 +2180,7 @@ input:focus-visible {
 
 #tab-series .series-filters {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
     padding: 18px;
     margin-bottom: 20px;
@@ -3285,4 +3285,485 @@ input:focus-visible {
         height: 20px;
     }
 
+}
+/* ============================================================
+   SERIES — COMPACT DESKTOP LAYOUT
+============================================================ */
+
+@media (min-width: 901px) {
+
+    #tab-series .series-container {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    #tab-series .series-title {
+        font-size: 24px;
+        margin: 0 0 10px;
+    }
+
+    /* EVENTS / DAY / TEAM / OPPONENT / SORT */
+
+    #tab-series .series-filters {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    #tab-series #series-count {
+        font-size: 12px;
+        margin: 6px 0;
+    }
+
+    #tab-series #series-results {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    /* SERIES CARD */
+
+    #tab-series .series-card {
+        margin: 0;
+        padding: 0;
+        border-radius: 9px;
+    }
+
+    #tab-series .series-card-toggle {
+        padding: 6px 14px;
+    }
+
+    /* EVENT AND DATE */
+
+    #tab-series .series-card-header {
+        padding: 0;
+        margin: 0;
+        font-size: 11px;
+        line-height: 14px;
+    }
+
+    /* TEAM MATCHUP */
+
+    #tab-series .series-matchup {
+        display: grid;
+        grid-template-columns: 1fr 120px 1fr;
+        align-items: center;
+        gap: 12px;
+        padding: 3px 0;
+        min-height: 0;
+    }
+
+    /* TEAM LOGO AND NAME */
+
+    #tab-series .series-team {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0;
+        min-width: 0;
+    }
+
+    #tab-series .series-team-logo {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        object-fit: contain;
+    }
+
+    #tab-series .series-team-name {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    /* SERIES SCORE */
+
+    #tab-series .series-score-wrapper {
+        padding: 0;
+        gap: 0;
+    }
+
+    #tab-series .series-score {
+        font-size: 30px;
+        line-height: 1;
+        gap: 8px;
+    }
+
+    #tab-series .series-score-label {
+        display: none;
+    }
+
+    /* SHOW / HIDE MAPS */
+
+    #tab-series .series-expand-indicator {
+        font-size: 10px;
+        line-height: 14px;
+        padding: 0;
+        margin: 2px 0 0;
+        gap: 5px;
+    }
+
+    #tab-series .series-expand-arrow {
+        width: 5px;
+        height: 5px;
+    }
+}
+
+
+/* ============================================================
+   SERIES — COMPACT EXPANDED MAP CARDS
+============================================================ */
+
+#tab-series .series-map-details {
+    padding: 6px 10px;
+}
+
+#tab-series .series-map-details[hidden] {
+    display: none;
+}
+
+#tab-series .series-map-list {
+    gap: 6px;
+    padding: 3px 2px 6px;
+}
+
+#tab-series .series-map-row {
+    flex: 0 0 110px;
+    width: 110px;
+    min-width: 0;
+    padding: 5px;
+    gap: 3px;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+#tab-series .series-map-header {
+    font-size: 9px;
+    line-height: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+#tab-series .series-map-image {
+    display: block;
+    width: 100%;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+#tab-series .series-map-name {
+    font-size: 11px;
+    line-height: 14px;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* ============================================================
+   SERIES — MAP SCORE
+============================================================ */
+
+#tab-series .series-map-matchup {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px 0;
+    white-space: nowrap;
+}
+
+#tab-series .series-map-score {
+    font-size: 16px;
+    line-height: 1;
+}
+
+#tab-series .series-map-score-divider {
+    font-size: 12px;
+    line-height: 1;
+}
+
+
+/* ============================================================
+   SERIES — MAP WINNER LOGO
+============================================================ */
+
+#tab-series .series-map-winner-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+}
+
+#tab-series .series-map-winner-logo {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    filter: drop-shadow(
+        0 0 3px var(--map-winner-color)
+    );
+}
+
+
+/* ============================================================
+   SERIES — CLICKABLE MAPS AND OVERALL BUTTON
+============================================================ */
+
+#tab-series .series-map-row[role="button"],
+#tab-series .series-overall-button {
+    cursor: pointer;
+}
+
+#tab-series .series-overall-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    color: #e2e8f0;
+    font: inherit;
+    font-weight: 700;
+    background: #111722;
+    border: 1px solid #475569;
+}
+
+/* SELECTED MAP */
+
+#tab-series .series-map-selected {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
+}
+
+
+/* ============================================================
+   SERIES — PLAYER STATS CONTAINER
+============================================================ */
+
+#tab-series .series-player-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+    margin: 10px auto 4px;
+}
+
+#tab-series .series-player-title {
+    text-align: center;
+    font-size: 13px;
+    margin: 0 0 2px;
+}
+
+
+/* ============================================================
+   SERIES — TEAM STATS PANEL
+============================================================ */
+
+#tab-series .series-player-panel {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    border: 1px solid var(--stats-team-color);
+
+    box-shadow: 0 0 9px color-mix(
+        in srgb,
+        var(--stats-team-color) 35%,
+        transparent
+    );
+
+    border-radius: 8px;
+    padding: 8px;
+    background: #111722;
+    color: #e2e8f0;
+}
+
+
+/* ============================================================
+   SERIES — PLAYER STATS TEAM LOGO AND NAME
+============================================================ */
+
+#tab-series .series-player-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+#tab-series .series-player-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+
+    filter: drop-shadow(
+        0 0 4px var(--stats-team-color)
+    );
+}
+
+
+/* ============================================================
+   SERIES — PLAYER STATS TABLE
+   FIXED COLUMN ALIGNMENT FOR BOTH TEAMS
+============================================================ */
+
+#tab-series .series-player-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#tab-series .series-player-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* TABLE CELLS */
+
+#tab-series .series-player-table th,
+#tab-series .series-player-table td {
+    padding: 6px 8px;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid #2a3245;
+}
+
+
+/* COLUMN HEADERS */
+
+#tab-series .series-player-table th {
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+
+/* PLAYER NAME COLUMN */
+
+#tab-series .series-player-table th:first-child,
+#tab-series .series-player-table td:first-child {
+    width: 28%;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* ALL STAT COLUMNS */
+
+#tab-series .series-player-table th:not(:first-child),
+#tab-series .series-player-table td:not(:first-child) {
+    width: auto;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* REMOVE LAST ROW BORDER */
+
+#tab-series .series-player-table tr:last-child td {
+    border-bottom: 0;
+}
+
+
+/* ============================================================
+   SERIES — K/D COLORS
+============================================================ */
+
+#tab-series .series-player-table .series-kd-positive {
+    color: #4ade80;
+    font-weight: 700;
+}
+
+#tab-series .series-player-table .series-kd-negative {
+    color: #f87171;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   SERIES — MOBILE LAYOUT
+============================================================ */
+
+@media (max-width: 600px) {
+
+    /* MAP DETAILS */
+
+    #tab-series .series-map-details {
+        padding: 5px;
+    }
+
+    #tab-series .series-map-list {
+        gap: 5px;
+    }
+
+    /* COMPACT MAP CARDS */
+
+    #tab-series .series-map-row {
+        flex: 0 0 100px;
+        width: 100px;
+        padding: 4px;
+    }
+
+    #tab-series .series-map-image {
+        height: 46px;
+    }
+
+    #tab-series .series-map-header {
+        font-size: 8px;
+    }
+
+    #tab-series .series-map-name {
+        font-size: 10px;
+    }
+
+    #tab-series .series-map-score {
+        font-size: 15px;
+    }
+
+    #tab-series .series-map-winner-logo {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* PLAYER STATS PANEL */
+
+    #tab-series .series-player-panel {
+        padding: 5px;
+    }
+
+    #tab-series .series-player-logo {
+        width: 25px;
+        height: 25px;
+    }
+
+    /* PLAYER STATS TABLE */
+
+    #tab-series .series-player-table {
+        min-width: 420px;
+        font-size: 11px;
+    }
+
+    #tab-series .series-player-table th,
+    #tab-series .series-player-table td {
+        padding: 5px 4px;
+    }
+
+    #tab-series .series-player-table th {
+        font-size: 9px;
+    }
 }

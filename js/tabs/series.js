@@ -5,7 +5,6 @@
 function initSeries(matches, teams) {
 
     const root = document.getElementById("tab-series");
-
     if (!root) return;
 
     // ========================================================
@@ -40,7 +39,6 @@ function initSeries(matches, teams) {
     }
 
     function formatDate(date) {
-
         if (!date) return "Unknown Date";
 
         const parsed = new Date(date + "T00:00:00Z");
@@ -56,11 +54,10 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // TEAM COLORS — FROM UTILS.JS
+    // TEAM COLORS FROM UTILS.JS
     // ========================================================
 
     function getSeriesTeamColor(team) {
-
         const key = norm(team);
 
         if (
@@ -85,10 +82,61 @@ function initSeries(matches, teams) {
     };
 
     function getModeLabel(mode) {
-
         const key = norm(mode);
-
         return modeLabels[key] || key.toUpperCase();
+    }
+
+    // ========================================================
+    // SAVE PLAYER STATS
+    // ========================================================
+
+    function addPlayerRow(map, match) {
+
+        const team = norm(match.team);
+        const player = norm(match.player);
+
+        if (
+            !player ||
+            (team !== map.team && team !== map.opponent)
+        ) {
+            return;
+        }
+
+        const key = JSON.stringify([team, player]);
+
+        // PREVENT DUPLICATE PLAYER STATS
+
+        if (map.players.has(key)) return;
+
+        const row = {
+            team,
+            player,
+            name: String(match.player).trim()
+        };
+
+        const fields = [
+            "kills",
+            "deaths",
+            "damage",
+            "hillTime",
+            "firstBloods"
+        ];
+
+        for (const field of fields) {
+
+            const raw = match[field];
+            const number = Number(raw);
+
+            row[field] =
+                raw != null &&
+                String(raw).trim() !== "" &&
+                Number.isFinite(number) &&
+                number >= 0
+                    ? number
+                    : null;
+        }
+
+        map.players.set(key, row);
     }
 
     // ========================================================
@@ -144,7 +192,7 @@ function initSeries(matches, teams) {
                 return;
             }
 
-            // CREATE NEW SERIES
+            // CREATE SERIES
 
             if (!grouped.has(seriesID)) {
 
@@ -160,7 +208,7 @@ function initSeries(matches, teams) {
 
             const series = grouped.get(seriesID);
 
-            // VALIDATE SERIES TEAMS
+            // VALIDATE TEAMS
 
             const validTeams =
                 (
@@ -174,9 +222,17 @@ function initSeries(matches, teams) {
 
             if (!validTeams) return;
 
-            // COUNT EACH MATCH ID ONLY ONCE
+            // EXISTING MAP — ADD PLAYER STATS ONLY
 
-            if (series.maps.has(matchID)) return;
+            if (series.maps.has(matchID)) {
+
+                addPlayerRow(
+                    series.maps.get(matchID),
+                    match
+                );
+
+                return;
+            }
 
             // KEEP MOST RECENT SERIES DATE
 
@@ -192,15 +248,12 @@ function initSeries(matches, teams) {
             let winner = null;
 
             if (teamScore > oppScore) {
-
                 winner = team;
-
             } else if (oppScore > teamScore) {
-
                 winner = opponent;
             }
 
-            // SAVE INDIVIDUAL MAP
+            // SAVE MAP
 
             series.maps.set(matchID, {
                 matchID,
@@ -210,8 +263,14 @@ function initSeries(matches, teams) {
                 opponent,
                 teamScore,
                 oppScore,
-                winner
+                winner,
+                players: new Map()
             });
+
+            addPlayerRow(
+                series.maps.get(matchID),
+                match
+            );
         });
 
         // ====================================================
@@ -259,7 +318,6 @@ function initSeries(matches, teams) {
 
     // ========================================================
     // EXPANDED SERIES STATE
-    // ONLY ONE SERIES CAN BE OPEN AT A TIME
     // ========================================================
 
     let expandedSeriesID = null;
@@ -277,6 +335,8 @@ function initSeries(matches, teams) {
             <h2 class="series-title">SERIES</h2>
 
             <div class="series-filters">
+
+                <!-- EVENTS -->
 
                 <div class="series-event-filter">
 
@@ -310,6 +370,26 @@ function initSeries(matches, teams) {
 
                 </div>
 
+                <!-- DAY -->
+
+                <div class="series-filter">
+
+                    <label for="series-day">
+                        Day
+                    </label>
+
+                    <select id="series-day">
+
+                        <option value="">
+                            All Days
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- TEAM -->
+
                 <div class="series-filter">
 
                     <label for="series-team">
@@ -326,6 +406,8 @@ function initSeries(matches, teams) {
 
                 </div>
 
+                <!-- OPPONENT -->
+
                 <div class="series-filter">
 
                     <label for="series-opponent">
@@ -341,6 +423,8 @@ function initSeries(matches, teams) {
                     </select>
 
                 </div>
+
+                <!-- SORT -->
 
                 <div class="series-filter">
 
@@ -375,44 +459,38 @@ function initSeries(matches, teams) {
     // UI ELEMENTS
     // ========================================================
 
-    const teamSelect = root.querySelector(
-        "#series-team"
-    );
+    const daySelect =
+        root.querySelector("#series-day");
 
-    const opponentSelect = root.querySelector(
-        "#series-opponent"
-    );
+    const teamSelect =
+        root.querySelector("#series-team");
 
-    const sortSelect = root.querySelector(
-        "#series-sort"
-    );
+    const opponentSelect =
+        root.querySelector("#series-opponent");
 
-    const eventDropdown = root.querySelector(
-        "#series-event"
-    );
+    const sortSelect =
+        root.querySelector("#series-sort");
 
-    const eventSummary = root.querySelector(
-        "#series-event-summary"
-    );
+    const eventDropdown =
+        root.querySelector("#series-event");
 
-    const eventAll = root.querySelector(
-        "#series-event-all"
-    );
+    const eventSummary =
+        root.querySelector("#series-event-summary");
 
-    const eventOptions = root.querySelector(
-        "#series-event-options"
-    );
+    const eventAll =
+        root.querySelector("#series-event-all");
 
-    const results = root.querySelector(
-        "#series-results"
-    );
+    const eventOptions =
+        root.querySelector("#series-event-options");
 
-    const countDisplay = root.querySelector(
-        "#series-count"
-    );
+    const results =
+        root.querySelector("#series-results");
+
+    const countDisplay =
+        root.querySelector("#series-count");
 
     // ========================================================
-    // EVENTS
+    // EVENT OPTIONS
     // ========================================================
 
     const events = [
@@ -428,7 +506,6 @@ function initSeries(matches, teams) {
     events.forEach(event => {
 
         const label = document.createElement("label");
-
         const check = document.createElement("input");
 
         check.type = "checkbox";
@@ -472,8 +549,7 @@ function initSeries(matches, teams) {
 
         if (events.length === 0) {
 
-            eventSummary.textContent =
-                "No Events";
+            eventSummary.textContent = "No Events";
 
         } else if (count === 0) {
 
@@ -482,8 +558,7 @@ function initSeries(matches, teams) {
 
         } else if (count === events.length) {
 
-            eventSummary.textContent =
-                "All Events";
+            eventSummary.textContent = "All Events";
 
         } else if (count === 1) {
 
@@ -499,18 +574,63 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // EVENT-FILTERED SERIES
+    // DAY FILTER
+    // ONLY SHOW DATES WITH RECORDED SERIES
+    // ========================================================
+
+    function updateDayOptions() {
+
+        const previous = daySelect.value;
+
+        const dates = [
+            ...new Set(
+                allSeries
+                    .filter(series =>
+                        selectedEvents.has(series.event)
+                    )
+                    .map(series => series.date)
+                    .filter(date =>
+                        /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+                        !isNaN(Date.parse(date))
+                    )
+            )
+        ].sort((a, b) => b.localeCompare(a));
+
+        daySelect.replaceChildren(
+            new Option("All Days", "")
+        );
+
+        dates.forEach(date => {
+
+            daySelect.add(
+                new Option(formatDate(date), date)
+            );
+        });
+
+        daySelect.value = dates.includes(previous)
+            ? previous
+            : "";
+    }
+
+    // ========================================================
+    // FILTER BY EVENT AND DAY
     // ========================================================
 
     function getEventSeries() {
 
         return allSeries.filter(series =>
-            selectedEvents.has(series.event)
+
+            selectedEvents.has(series.event) &&
+
+            (
+                !daySelect.value ||
+                series.date === daySelect.value
+            )
         );
     }
 
     // ========================================================
-    // GET TEAMS FROM SERIES
+    // GET AVAILABLE TEAMS
     // ========================================================
 
     function getSeriesTeams(seriesList) {
@@ -559,7 +679,7 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // TEAM OPTIONS
+    // UPDATE TEAM OPTIONS
     // ========================================================
 
     function updateTeamOptions() {
@@ -576,13 +696,12 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // OPPONENT OPTIONS
+    // UPDATE OPPONENT OPTIONS
     // ========================================================
 
     function updateOpponentOptions() {
 
         const selectedTeam = teamSelect.value;
-
         const filtered = getEventSeries();
 
         let opponents;
@@ -622,7 +741,7 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // REFRESH EVENTS
+    // REFRESH EVENT FILTER
     // ========================================================
 
     function refreshEvents() {
@@ -634,11 +753,9 @@ function initSeries(matches, teams) {
         );
 
         updateEventSummary();
-
+        updateDayOptions();
         updateTeamOptions();
-
         updateOpponentOptions();
-
         renderSeries();
     }
 
@@ -675,7 +792,6 @@ function initSeries(matches, teams) {
             if (event.key === "Escape") {
 
                 eventDropdown.open = false;
-
                 eventSummary.focus();
             }
         }
@@ -688,9 +804,7 @@ function initSeries(matches, teams) {
     function getFilteredSeries() {
 
         const team = teamSelect.value;
-
         const opponent = opponentSelect.value;
-
         const sort = sortSelect.value;
 
         const filtered = getEventSeries()
@@ -730,7 +844,7 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // IMAGE FALLBACK HELPER
+    // IMAGE FALLBACK
     // ========================================================
 
     function loadImage(image, paths) {
@@ -750,7 +864,6 @@ function initSeries(matches, teams) {
             } else {
 
                 image.onerror = null;
-
                 image.style.visibility = "hidden";
             }
         };
@@ -767,9 +880,7 @@ function initSeries(matches, teams) {
         const image = document.createElement("img");
 
         image.className = "series-team-logo";
-
         image.alt = teamName(team);
-
         image.loading = "lazy";
 
         const key = encodeURIComponent(norm(team));
@@ -793,16 +904,11 @@ function initSeries(matches, teams) {
         const image = document.createElement("img");
 
         image.className = "series-map-image";
-
         image.alt = map.map || "Map";
-
         image.loading = "lazy";
 
         const original = String(map.map || "").trim();
-
         const lower = norm(original);
-
-        // REMOVE SPACES AND SPECIAL CHARACTERS
 
         const cleanMap = lower.replace(
             /[^a-z0-9]/g,
@@ -872,11 +978,9 @@ function initSeries(matches, teams) {
 
         section.className = "series-team";
 
-        const teamColor = getSeriesTeamColor(team);
-
         section.style.setProperty(
             "--series-team-color",
-            teamColor
+            getSeriesTeamColor(team)
         );
 
         if (isWinner) {
@@ -889,13 +993,9 @@ function initSeries(matches, teams) {
         const name = document.createElement("div");
 
         name.className = "series-team-name";
-
         name.textContent = teamName(team);
 
-        section.append(
-            logo,
-            name
-        );
+        section.append(logo, name);
 
         return section;
     }
@@ -911,8 +1011,6 @@ function initSeries(matches, teams) {
         teamB
     ) {
 
-        // ALIGN SCORES WITH SERIES TEAM POSITIONS
-
         const scoreA = map.team === teamA
             ? map.teamScore
             : map.oppScore;
@@ -922,18 +1020,13 @@ function initSeries(matches, teams) {
             : map.oppScore;
 
         const winnerA = map.winner === teamA;
-
         const winnerB = map.winner === teamB;
-
-        // GET WINNER COLOR FROM UTILS.JS
 
         const winnerColor = map.winner
             ? getSeriesTeamColor(map.winner)
             : "#64748b";
 
-        // ====================================================
-        // CREATE MAP CARD
-        // ====================================================
+        // MAP CARD
 
         const card = document.createElement("div");
 
@@ -953,9 +1046,7 @@ function initSeries(matches, teams) {
             ? `${teamName(map.winner)} won`
             : "Draw";
 
-        // ====================================================
-        // MAP NUMBER AND GAME MODE
-        // ====================================================
+        // MAP NUMBER AND MODE
 
         const header = document.createElement("div");
 
@@ -964,26 +1055,18 @@ function initSeries(matches, teams) {
         header.textContent =
             `MAP ${index + 1} · ${getModeLabel(map.mode)}`;
 
-        // ====================================================
         // MAP IMAGE
-        // ====================================================
 
         const image = createMapImage(map);
 
-        // ====================================================
         // MAP NAME
-        // ====================================================
 
         const name = document.createElement("div");
 
         name.className = "series-map-name";
+        name.textContent = map.map || "Unknown Map";
 
-        name.textContent =
-            map.map || "Unknown Map";
-
-        // ====================================================
         // MAP SCORE
-        // ====================================================
 
         const score = document.createElement("div");
 
@@ -995,12 +1078,9 @@ function initSeries(matches, teams) {
             `${teamName(teamB)} ${scoreB}`
         );
 
-        // LEFT SCORE
-
         const left = document.createElement("span");
 
         left.className = "series-map-score";
-
         left.textContent = scoreA;
 
         if (winnerA) {
@@ -1010,21 +1090,14 @@ function initSeries(matches, teams) {
             );
         }
 
-        // SCORE DIVIDER
-
         const divider = document.createElement("span");
 
-        divider.className =
-            "series-map-score-divider";
-
+        divider.className = "series-map-score-divider";
         divider.textContent = "-";
-
-        // RIGHT SCORE
 
         const right = document.createElement("span");
 
         right.className = "series-map-score";
-
         right.textContent = scoreB;
 
         if (winnerB) {
@@ -1034,17 +1107,9 @@ function initSeries(matches, teams) {
             );
         }
 
-        // KEEP SCORES ON SAME LINE
+        score.append(left, divider, right);
 
-        score.append(
-            left,
-            divider,
-            right
-        );
-
-        // ====================================================
-        // SMALL WINNING TEAM LOGO
-        // ====================================================
+        // SMALL WINNER LOGO
 
         const winnerLogoContainer =
             document.createElement("div");
@@ -1070,10 +1135,6 @@ function initSeries(matches, teams) {
             );
         }
 
-        // ====================================================
-        // BUILD MAP CARD
-        // ====================================================
-
         card.append(
             header,
             image,
@@ -1086,7 +1147,296 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // HORIZONTAL MAP DETAILS
+    // CREATE PLAYER STATS TABLE
+    // ========================================================
+
+    function createPlayerStats(team, maps, mode) {
+
+        const section = document.createElement("div");
+
+        section.className = "series-player-panel";
+
+        // TEAM COLORED BORDER AND GLOW
+
+        section.style.setProperty(
+            "--stats-team-color",
+            getSeriesTeamColor(team)
+        );
+
+        // TEAM LOGO AND NAME
+
+        const heading = document.createElement("div");
+
+        heading.className = "series-player-heading";
+
+        const logo = createLogo(team);
+
+        logo.className = "series-player-logo";
+
+        const name = document.createElement("span");
+
+        name.textContent = teamName(team);
+
+        heading.append(logo, name);
+
+        section.appendChild(heading);
+
+        // ====================================================
+        // STAT FIELDS BY GAME MODE
+        // ====================================================
+
+        const fields = [
+            "kills",
+            "deaths",
+            "damage"
+        ];
+
+        if (mode === "hp") {
+
+            fields.push("hillTime");
+        }
+
+        if (mode === "snd") {
+
+            fields.push("firstBloods");
+        }
+
+        // ====================================================
+        // CALCULATE PLAYER TOTALS
+        // ====================================================
+
+        const totals = new Map();
+
+        for (const map of maps) {
+
+            for (const row of map.players.values()) {
+
+                if (row.team !== team) continue;
+
+                if (!totals.has(row.player)) {
+
+                    totals.set(row.player, {
+                        name: row.name,
+                        values: {},
+                        missing: new Set()
+                    });
+                }
+
+                const entry = totals.get(row.player);
+
+                for (const field of fields) {
+
+                    if (row[field] == null) {
+
+                        entry.missing.add(field);
+
+                    } else {
+
+                        entry.values[field] =
+                            (entry.values[field] || 0) +
+                            row[field];
+                    }
+                }
+            }
+        }
+
+        // ====================================================
+        // BUILD TABLE
+        // ====================================================
+
+        const wrap = document.createElement("div");
+
+        wrap.className = "series-player-table-wrap";
+
+        const table = document.createElement("table");
+
+        table.className = "series-player-table";
+
+        const header = table.createTHead().insertRow();
+
+        const labels = [
+            "Player",
+            "Kills",
+            "Deaths",
+            "K/D",
+            "Damage"
+        ];
+
+        if (mode === "hp") {
+
+            labels.push("Hill Time");
+        }
+
+        if (mode === "snd") {
+
+            labels.push("First Bloods");
+        }
+
+        labels.forEach(label => {
+
+            const th = document.createElement("th");
+
+            th.scope = "col";
+            th.textContent = label;
+
+            header.appendChild(th);
+        });
+
+        const body = table.createTBody();
+
+        // ====================================================
+        // SORT PLAYERS BY TEAM ROSTER
+        // ====================================================
+
+        const roster = (
+            teamConfig[team]?.players || []
+        ).map(norm);
+
+        const entries = [...totals.entries()]
+            .sort(([a], [b]) => {
+
+                const rank = player =>
+                    roster.includes(player)
+                        ? roster.indexOf(player)
+                        : Infinity;
+
+                return (
+                    rank(a) - rank(b)
+                ) || a.localeCompare(b);
+            });
+
+        // ====================================================
+        // PLAYER ROWS
+        // ====================================================
+
+        for (const [, entry] of entries) {
+
+            const tr = body.insertRow();
+
+            const value = field =>
+
+                entry.missing.has(field)
+                    ? null
+                    : (entry.values[field] ?? null);
+
+            const kills = value("kills");
+            const deaths = value("deaths");
+
+            // CALCULATE K/D
+
+            const kd =
+                kills == null || deaths == null
+                    ? null
+                    : deaths === 0
+                        ? kills > 0
+                            ? Infinity
+                            : null
+                        : kills / deaths;
+
+            // FORMAT NUMBERS
+
+            const formatNumber = number =>
+
+                number == null
+                    ? "—"
+                    : number.toLocaleString("en-US");
+
+            const kdText =
+                kd == null
+                    ? "—"
+                    : kd === Infinity
+                        ? "∞"
+                        : kd.toFixed(2);
+
+            const cells = [
+                entry.name,
+                formatNumber(kills),
+                formatNumber(deaths),
+                kdText,
+                formatNumber(value("damage"))
+            ];
+
+            // HARDPOINT HILL TIME
+
+            if (mode === "hp") {
+
+                const seconds = value("hillTime");
+
+                if (seconds == null) {
+
+                    cells.push("—");
+
+                } else {
+
+                    const minutes = Math.floor(
+                        seconds / 60
+                    );
+
+                    const remaining = String(
+                        Math.floor(seconds % 60)
+                    ).padStart(2, "0");
+
+                    cells.push(
+                        `${minutes}:${remaining}`
+                    );
+                }
+            }
+
+            // SEARCH AND DESTROY FIRST BLOODS
+
+            if (mode === "snd") {
+
+                cells.push(
+                    formatNumber(value("firstBloods"))
+                );
+            }
+
+            // ADD CELLS
+
+            cells.forEach((text, index) => {
+
+                const td = tr.insertCell();
+
+                td.textContent = text;
+
+                // K/D COLORS
+
+                if (index === 3 && kd != null) {
+
+                    if (kd > 1) {
+
+                        td.className =
+                            "series-kd-positive";
+
+                    } else if (kd < 1) {
+
+                        td.className =
+                            "series-kd-negative";
+                    }
+                }
+            });
+        }
+
+        // NO PLAYER STATS
+
+        if (!entries.length) {
+
+            const td = body.insertRow().insertCell();
+
+            td.colSpan = labels.length;
+
+            td.textContent =
+                "No player stats available.";
+        }
+
+        wrap.appendChild(table);
+        section.appendChild(wrap);
+
+        return section;
+    }
+
+    // ========================================================
+    // MAP DETAILS AND PLAYER STATS
     // ========================================================
 
     function createSeriesMapDetails(
@@ -1098,30 +1448,151 @@ function initSeries(matches, teams) {
         const details = document.createElement("div");
 
         details.className = "series-map-details";
-
         details.id = `series-maps-${series.seriesID}`;
-
         details.hidden = true;
+
+        // HORIZONTAL MAP LIST
 
         const mapList = document.createElement("div");
 
         mapList.className = "series-map-list";
 
-        series.maps.forEach((map, index) => {
+        // PLAYER STATS CONTAINER
 
-            mapList.appendChild(
+        const stats = document.createElement("div");
 
-                createSeriesMapRow(
-                    map,
-                    index,
+        stats.className = "series-player-stats";
+
+        const controls = [];
+
+        // ====================================================
+        // OVERALL BUTTON
+        // ====================================================
+
+        const overall = document.createElement("button");
+
+        overall.type = "button";
+
+        overall.className =
+            "series-map-row series-overall-button";
+
+        overall.textContent = "Overall";
+
+        mapList.appendChild(overall);
+
+        controls.push(overall);
+
+        // ====================================================
+        // SELECT OVERALL OR INDIVIDUAL MAP
+        // ====================================================
+
+        function selectMap(index) {
+
+            controls.forEach((control, i) => {
+
+                const selected = i === index + 1;
+
+                control.classList.toggle(
+                    "series-map-selected",
+                    selected
+                );
+
+                control.setAttribute(
+                    "aria-pressed",
+                    String(selected)
+                );
+            });
+
+            const map = series.maps[index];
+
+            const heading = document.createElement("h3");
+
+            heading.className = "series-player-title";
+
+            heading.textContent = map
+
+                ? `MAP ${index + 1} — ${map.map} (${getModeLabel(map.mode)})`
+
+                : "OVERALL SERIES STATS";
+
+            const selectedMaps = map
+                ? [map]
+                : series.maps;
+
+            // BOTH TEAMS STACKED VERTICALLY
+
+            stats.replaceChildren(
+
+                heading,
+
+                createPlayerStats(
                     teamA,
-                    teamB
-                )
+                    selectedMaps,
+                    map?.mode
+                ),
 
+                createPlayerStats(
+                    teamB,
+                    selectedMaps,
+                    map?.mode
+                )
             );
+        }
+
+        // OVERALL CLICK
+
+        overall.addEventListener("click", () => {
+
+            selectMap(-1);
         });
 
-        details.appendChild(mapList);
+        // ====================================================
+        // INDIVIDUAL MAP CARDS
+        // ====================================================
+
+        series.maps.forEach((map, index) => {
+
+            const card = createSeriesMapRow(
+                map,
+                index,
+                teamA,
+                teamB
+            );
+
+            card.tabIndex = 0;
+
+            card.setAttribute("role", "button");
+
+            card.addEventListener("click", () => {
+
+                selectMap(index);
+            });
+
+            card.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    event.preventDefault();
+
+                    selectMap(index);
+                }
+            });
+
+            controls.push(card);
+
+            mapList.appendChild(card);
+        });
+
+        // BUILD DETAILS
+
+        details.append(mapList, stats);
+
+        // RESET TO OVERALL WHEN OPENING SERIES
+
+        details.resetStats = () => selectMap(-1);
 
         return details;
     }
@@ -1142,8 +1613,8 @@ function initSeries(matches, teams) {
 
         const selectedOpponent = opponentSelect.value;
 
-        // SELECTED TEAM ALWAYS ON LEFT
-        // SELECTED OPPONENT ALWAYS ON RIGHT
+        // SELECTED TEAM ON LEFT
+        // SELECTED OPPONENT ON RIGHT
 
         if (
             selectedTeam === teamB ||
@@ -1159,11 +1630,10 @@ function initSeries(matches, teams) {
         }
 
         const winnerA = winsA > winsB;
-
         const winnerB = winsB > winsA;
 
         // ====================================================
-        // CREATE CARD
+        // SERIES CARD
         // ====================================================
 
         const card = document.createElement("div");
@@ -1173,7 +1643,7 @@ function initSeries(matches, teams) {
         card.dataset.seriesId = series.seriesID;
 
         // ====================================================
-        // CARD HEADER
+        // EVENT AND DATE
         // ====================================================
 
         const header = document.createElement("div");
@@ -1196,7 +1666,7 @@ function initSeries(matches, teams) {
         `;
 
         // ====================================================
-        // MAIN MATCHUP
+        // TEAM MATCHUP
         // ====================================================
 
         const matchup = document.createElement("div");
@@ -1214,7 +1684,7 @@ function initSeries(matches, teams) {
         );
 
         // ====================================================
-        // OVERALL SERIES SCORE
+        // SERIES SCORE
         // ====================================================
 
         const score = document.createElement("div");
@@ -1276,7 +1746,7 @@ function initSeries(matches, teams) {
         );
 
         // ====================================================
-        // EXPAND INDICATOR
+        // SHOW / HIDE MAPS
         // ====================================================
 
         const indicator = document.createElement("div");
@@ -1297,7 +1767,7 @@ function initSeries(matches, teams) {
         );
 
         // ====================================================
-        // MAP DETAILS
+        // MAPS AND PLAYER STATS
         // ====================================================
 
         const mapDetails = createSeriesMapDetails(
@@ -1319,6 +1789,13 @@ function initSeries(matches, teams) {
                 "series-expanded",
                 expanded
             );
+
+            // DEFAULT TO OVERALL STATS WHEN OPENED
+
+            if (expanded && mapDetails.hidden) {
+
+                mapDetails.resetStats();
+            }
 
             mapDetails.hidden = !expanded;
 
@@ -1346,8 +1823,6 @@ function initSeries(matches, teams) {
 
             const previousID = expandedSeriesID;
 
-            // CLICKING THE SAME SERIES CLOSES IT
-
             if (expandedSeriesID === series.seriesID) {
 
                 expandedSeriesID = null;
@@ -1367,30 +1842,22 @@ function initSeries(matches, teams) {
                 seriesCardUpdates.get(previousID)();
             }
 
-            // UPDATE CURRENT SERIES
-
             updateExpandedState();
         }
-
-        // SAVE CARD UPDATE FUNCTION
 
         seriesCardUpdates.set(
             series.seriesID,
             updateExpandedState
         );
 
-        // ====================================================
         // CLICK LISTENER
-        // ====================================================
 
         toggle.addEventListener(
             "click",
             toggleExpanded
         );
 
-        // ====================================================
         // KEYBOARD LISTENER
-        // ====================================================
 
         toggle.addEventListener("keydown", event => {
 
@@ -1408,9 +1875,7 @@ function initSeries(matches, teams) {
             }
         });
 
-        // ====================================================
-        // BUILD COMPLETE SERIES CARD
-        // ====================================================
+        // BUILD COMPLETE CARD
 
         toggle.append(
             header,
@@ -1439,17 +1904,14 @@ function initSeries(matches, teams) {
         countDisplay.textContent =
             `${filtered.length} Series Found`;
 
-        // CLEAR OLD CARD REFERENCES
-
         seriesCardUpdates.clear();
 
         // CLOSE EXPANDED SERIES IF FILTERED OUT
 
         if (
             expandedSeriesID !== null &&
-            !filtered.some(
-                series =>
-                    series.seriesID === expandedSeriesID
+            !filtered.some(series =>
+                series.seriesID === expandedSeriesID
             )
         ) {
 
@@ -1490,7 +1952,7 @@ function initSeries(matches, teams) {
         }
 
         // ====================================================
-        // CREATE SERIES CARDS
+        // BUILD SERIES CARDS
         // ====================================================
 
         const fragment =
@@ -1507,7 +1969,22 @@ function initSeries(matches, teams) {
     }
 
     // ========================================================
-    // FILTER LISTENERS
+    // DAY FILTER LISTENER
+    // ========================================================
+
+    daySelect.addEventListener("change", () => {
+
+        expandedSeriesID = null;
+
+        updateTeamOptions();
+
+        updateOpponentOptions();
+
+        renderSeries();
+    });
+
+    // ========================================================
+    // TEAM FILTER LISTENER
     // ========================================================
 
     teamSelect.addEventListener("change", () => {
@@ -1517,10 +1994,18 @@ function initSeries(matches, teams) {
         renderSeries();
     });
 
+    // ========================================================
+    // OPPONENT FILTER LISTENER
+    // ========================================================
+
     opponentSelect.addEventListener(
         "change",
         renderSeries
     );
+
+    // ========================================================
+    // SORT FILTER LISTENER
+    // ========================================================
 
     sortSelect.addEventListener(
         "change",
@@ -1532,6 +2017,8 @@ function initSeries(matches, teams) {
     // ========================================================
 
     updateEventSummary();
+
+    updateDayOptions();
 
     updateTeamOptions();
 
