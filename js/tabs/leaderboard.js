@@ -2,6 +2,7 @@
 // PLAYER LEADERBOARD
 // Active Teams + Events + Days + Dynamic Maps
 // Dynamic Stats + Pagination + No Duplicate Columns
+// Dynamic Game Mode Title
 // ============================================================
 
 function initLeaderboard(matches, teams, modeMaps) {
@@ -106,6 +107,10 @@ function initLeaderboard(matches, teams, modeMaps) {
 
         </div>
 
+        <h3 id="lb-mode-title" class="lb-mode-title">
+            ALL GAME MODES
+        </h3>
+
         <div id="lb-results"></div>
     `;
 
@@ -119,6 +124,26 @@ function initLeaderboard(matches, teams, modeMaps) {
     const modeSelect = section.querySelector("#lb-mode");
     const statSelect = section.querySelector("#lb-stat");
     const results = section.querySelector("#lb-results");
+    const modeTitle = section.querySelector("#lb-mode-title");
+
+    // ========================================================
+    // GAME MODE TITLES
+    // ========================================================
+
+    const modeTitles = {
+        all: "ALL GAME MODES",
+        hp: "HARDPOINT",
+        snd: "SEARCH & DESTROY",
+        hijack: "HIJACK"
+    };
+
+    function updateModeTitle() {
+
+        const mode = modeSelect.value;
+
+        modeTitle.textContent =
+            modeTitles[mode] || mode.toUpperCase();
+    }
 
     // ========================================================
     // STAT DEFINITIONS
@@ -639,43 +664,47 @@ function initLeaderboard(matches, teams, modeMaps) {
             : "totalKills";
     }
 
-   // ============================================================
-// SORT PLAYERS + TIEBREAKERS
-// ============================================================
+    // ========================================================
+    // SORT PLAYERS + TIEBREAKERS
+    // ========================================================
 
-function sortPlayers(players, stat) {
+    function sortPlayers(players, stat) {
 
-    const ascending =
-        stat === "totalDeaths" ||
-        stat === "avgDeaths";
+        const ascending =
+            stat === "totalDeaths" ||
+            stat === "avgDeaths";
 
-    players.sort((a, b) => {
+        players.sort((a, b) => {
 
-        // PRIMARY SELECTED STATISTIC
+            // PRIMARY SELECTED STATISTIC
 
-        const difference = ascending
-            ? a[stat] - b[stat]
-            : b[stat] - a[stat];
+            const difference = ascending
+                ? a[stat] - b[stat]
+                : b[stat] - a[stat];
 
-        return (
-            difference ||
+            return (
+                difference ||
 
-            // TIEBREAKER 1: Higher Average Kills
-            (b.avgKills - a.avgKills) ||
+                // TIEBREAKER 1: Higher Average Kills
 
-            // TIEBREAKER 2: Higher Average Damage
-            (b.avgDamage - a.avgDamage) ||
+                (b.avgKills - a.avgKills) ||
 
-            // TIEBREAKER 3: Higher K/D
-            (b.avgKD - a.avgKD) ||
+                // TIEBREAKER 2: Higher Average Damage
 
-            // FINAL TIEBREAKER: Alphabetical
-            a.player.localeCompare(b.player)
-        );
-    });
+                (b.avgDamage - a.avgDamage) ||
 
-    return players;
-}
+                // TIEBREAKER 3: Higher K/D
+
+                (b.avgKD - a.avgKD) ||
+
+                // FINAL TIEBREAKER: Alphabetical
+
+                a.player.localeCompare(b.player)
+            );
+        });
+
+        return players;
+    }
 
     // ========================================================
     // FORMAT STATISTICS
@@ -688,14 +717,14 @@ function sortPlayers(players, stat) {
 
     function formatPlayerStat(player, stat) {
 
-        // No Hardpoint statistics
+        // NO HARDPOINT STATISTICS
 
         if (stat === "avgHillTime" && !player.hillMatches) {
 
             return "-";
         }
 
-        // No Search & Destroy statistics
+        // NO SEARCH & DESTROY STATISTICS
 
         if (
             (stat === "totalFirstBloods" ||
@@ -706,7 +735,7 @@ function sortPlayers(players, stat) {
             return "-";
         }
 
-        // Display totals as whole numbers
+        // DISPLAY TOTALS AS WHOLE NUMBERS
 
         const totalStats = [
             "totalKills",
@@ -720,14 +749,14 @@ function sortPlayers(players, stat) {
             return Number(player[stat]).toLocaleString("en-US");
         }
 
-        // Display averages with two decimal places
+        // DISPLAY AVERAGES WITH TWO DECIMAL PLACES
 
         return formatStat(player[stat]);
     }
 
     // ========================================================
     // BUILD TABLE COLUMNS
-    // Prevent duplicate statistic columns
+    // PREVENT DUPLICATE STATISTIC COLUMNS
     // ========================================================
 
     function getTableColumns(mode, selectedStat) {
@@ -789,8 +818,7 @@ function sortPlayers(players, stat) {
             );
         }
 
-        // Remove the selected statistic from normal columns.
-        // It will already appear in the highlighted column.
+        // REMOVE SELECTED STATISTIC FROM NORMAL COLUMNS
 
         return columns.filter(column => {
 
@@ -809,13 +837,18 @@ function sortPlayers(players, stat) {
         }
 
         const mode = modeSelect.value;
+
+        // UPDATE GAME MODE TITLE
+
+        updateModeTitle();
+
         const filteredMatches = getFilteredMatches();
         const players = calculatePlayers(filteredMatches);
         const stat = statSelect.value;
 
         sortPlayers(players, stat);
 
-        // Build columns without duplicates
+        // BUILD COLUMNS WITHOUT DUPLICATES
 
         const tableColumns = getTableColumns(mode, stat);
 

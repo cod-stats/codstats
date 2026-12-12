@@ -57,7 +57,7 @@
       },
       "surge": {
         "name": "Vancouver Surge",
-        "active": true,
+        "active": false,
         "players": ["vik", "nemensions", "wevy", "mamba"]
       },
       "omit": {

@@ -3767,3 +3767,27 @@ input:focus-visible {
         font-size: 9px;
     }
 }
+
+/* ============================================================
+   LEADERBOARD — GAME MODE TITLE
+============================================================ */
+
+#tab-leaderboard .lb-mode-title {
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #e2e8f0;
+    margin: 16px 0 12px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+
+    #tab-leaderboard .lb-mode-title {
+        font-size: 17px;
+        margin: 12px 0 8px;
+    }
+
+}
