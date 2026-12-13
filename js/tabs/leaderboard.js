@@ -1,6 +1,6 @@
 // ============================================================
 // PLAYER LEADERBOARD
-// Active Teams + Events + Days + Dynamic Maps
+// All Teams / Active Teams + Events + Days + Dynamic Maps
 // Dynamic Stats + Pagination + No Duplicate Columns
 // Dynamic Game Mode Title
 // ============================================================
@@ -18,19 +18,13 @@ function initLeaderboard(matches, teams, modeMaps) {
     }
 
     // ========================================================
-    // ACTIVE TEAMS ONLY
+    // ACTIVE TEAM CONFIGURATION
     // ========================================================
 
     const ACTIVE_TEAMS = new Set(
         Object.keys(teams)
             .filter(team => teams[team].active === true)
             .map(team => team.toLowerCase().trim())
-    );
-
-    matches = matches.filter(m =>
-        ACTIVE_TEAMS.has(
-            String(m.team || "").toLowerCase().trim()
-        )
     );
 
     // ========================================================
@@ -103,6 +97,15 @@ function initLeaderboard(matches, teams, modeMaps) {
                 <option value="hijack">Hijack</option>
             </select>
 
+            <select id="lb-team-status" aria-label="Team status">
+                <option value="active" selected>
+                    Active Teams Only
+                </option>
+                <option value="all">
+                    All Teams
+                </option>
+            </select>
+
             <select id="lb-stat"></select>
 
         </div>
@@ -123,6 +126,7 @@ function initLeaderboard(matches, teams, modeMaps) {
     const mapSelect = section.querySelector("#lb-map");
     const modeSelect = section.querySelector("#lb-mode");
     const statSelect = section.querySelector("#lb-stat");
+    const teamStatusSelect = section.querySelector("#lb-team-status");
     const results = section.querySelector("#lb-results");
     const modeTitle = section.querySelector("#lb-mode-title");
 
@@ -502,6 +506,7 @@ function initLeaderboard(matches, teams, modeMaps) {
 
     // ========================================================
     // FILTER MATCHES
+    // ALL TEAMS / ACTIVE TEAMS
     // ========================================================
 
     function getFilteredMatches() {
@@ -511,22 +516,39 @@ function initLeaderboard(matches, teams, modeMaps) {
 
         return matches.filter(m => {
 
+            // TEAM STATUS FILTER
+
+            const teamMatch =
+                teamStatusSelect.value === "all" ||
+                ACTIVE_TEAMS.has(
+                    String(m.team || "").toLowerCase().trim()
+                );
+
+            // EVENT FILTER
+
             const eventMatch =
                 selectedEvents.has(eventKey(m));
+
+            // DAY FILTER
 
             const dayMatch =
                 selectedDays.size === 0 ||
                 selectedDays.has(dayKey(m));
 
+            // MAP FILTER
+
             const mapMatch =
                 mapSelect.value === "all" ||
                 m.map === mapSelect.value;
+
+            // GAME MODE FILTER
 
             const modeMatch =
                 modeSelect.value === "all" ||
                 m.mode === modeSelect.value;
 
             return (
+                teamMatch &&
                 eventMatch &&
                 dayMatch &&
                 mapMatch &&
@@ -1116,6 +1138,13 @@ function initLeaderboard(matches, teams, modeMaps) {
 
         updateMapOptions();
         updateStatOptions();
+
+        render();
+    });
+
+    // ALL TEAMS / ACTIVE TEAMS FILTER
+
+    teamStatusSelect.addEventListener("change", () => {
 
         render();
     });

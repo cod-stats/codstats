@@ -3791,3 +3791,17 @@ input:focus-visible {
     }
 
 }
+
+/* ============================================================
+   LEADERBOARD — SIX FILTER LAYOUT
+============================================================ */
+
+@media (min-width: 901px) {
+
+    #tab-leaderboard .leaderboard-filters {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+}
