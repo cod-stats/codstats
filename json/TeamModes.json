@@ -2,7 +2,7 @@
     "teams": {
       "thieves": {
         "name": "Los Angeles Thieves",
-        "active": true,
+        "active": false,
         "players": ["ghosty", "envoy", "dk", "abezy"]
       },
       "faze": {
@@ -32,7 +32,7 @@
       },
       "empire": {
         "name": "Houston Empire",
-        "active": true,
+        "active": false,
         "players": ["prolute", "tjhaly", "spart", "abe"]
       },
       "m8": {
@@ -42,7 +42,7 @@
       },
       "m80": {
         "name": "m80 boston",
-        "active": true,
+        "active": false,
         "players": ["nium", "estreal", "nastie", "neptune"]
       },
       "falcons": {

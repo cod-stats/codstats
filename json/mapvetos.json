@@ -1823,5 +1823,370 @@
         "teamA": "surge",
         "teamB": "empire",
         "vetoID": 25
+    },
+    {
+        "date": "2026-12-12",
+        "event": "kickoff classic",
+        "format": "BO5",
+        "hijack": [
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "thieves"
+            },
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m8"
+            },
+            {
+                "action": "remaining",
+                "map": "Munition",
+                "mapNumber": 3
+            }
+        ],
+        "hp": [
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "thieves"
+            },
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m8"
+            },
+            {
+                "action": "pick",
+                "map": "Munition",
+                "mapNumber": 1,
+                "team": "thieves"
+            },
+            {
+                "action": "pick",
+                "map": "Reactor U92",
+                "mapNumber": 4,
+                "team": "m8"
+            }
+        ],
+        "snd": [
+            {
+                "action": "ban",
+                "map": "Rooftops",
+                "team": "m8"
+            },
+            {
+                "action": "ban",
+                "map": "Coal",
+                "team": "thieves"
+            },
+            {
+                "action": "pick",
+                "map": "Lotus",
+                "mapNumber": 2,
+                "team": "m8"
+            },
+            {
+                "action": "pick",
+                "map": "Reactor U92",
+                "mapNumber": 5,
+                "team": "thieves"
+            }
+        ],
+        "teamA": "thieves",
+        "teamB": "m8",
+        "vetoID": 26
+    },
+    {
+        "date": "2026-12-12",
+        "event": "kickoff classic",
+        "format": "BO5",
+        "hijack": [
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "faze"
+            },
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m80"
+            },
+            {
+                "action": "remaining",
+                "map": "Munition",
+                "mapNumber": 3
+            }
+        ],
+        "hp": [
+            {
+                "action": "ban",
+                "map": "Reactor U92",
+                "team": "faze"
+            },
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m80"
+            },
+            {
+                "action": "pick",
+                "map": "Munition",
+                "mapNumber": 1,
+                "team": "faze"
+            },
+            {
+                "action": "pick",
+                "map": "Lotus",
+                "mapNumber": 4,
+                "team": "m80"
+            }
+        ],
+        "snd": [
+            {
+                "action": "ban",
+                "map": "Coal",
+                "team": "m80"
+            },
+            {
+                "action": "ban",
+                "map": "Reactor U92",
+                "team": "faze"
+            },
+            {
+                "action": "pick",
+                "map": "Lotus",
+                "mapNumber": 2,
+                "team": "m80"
+            },
+            {
+                "action": "pick",
+                "map": "Munition",
+                "mapNumber": 5,
+                "team": "faze"
+            }
+        ],
+        "teamA": "faze",
+        "teamB": "m80",
+        "vetoID": 27
+    },
+    {
+        "date": "2026-12-12",
+        "event": "kickoff classic",
+        "format": "BO5",
+        "hijack": [
+            {
+                "action": "ban",
+                "map": "Munition",
+                "team": "optic"
+            },
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "koi"
+            },
+            {
+                "action": "remaining",
+                "map": "Lithium",
+                "mapNumber": 3
+            }
+        ],
+        "hp": [
+            {
+                "action": "ban",
+                "map": "Rooftops",
+                "team": "optic"
+            },
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "koi"
+            },
+            {
+                "action": "pick",
+                "map": "Lotus",
+                "mapNumber": 1,
+                "team": "optic"
+            },
+            {
+                "action": "pick",
+                "map": "Sentry",
+                "mapNumber": 4,
+                "team": "koi"
+            }
+        ],
+        "snd": [
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "koi"
+            },
+            {
+                "action": "ban",
+                "map": "Rooftops",
+                "team": "optic"
+            },
+            {
+                "action": "pick",
+                "map": "Coal",
+                "mapNumber": 2,
+                "team": "koi"
+            },
+            {
+                "action": "pick",
+                "map": "Silkworm",
+                "mapNumber": 5,
+                "team": "optic"
+            }
+        ],
+        "teamA": "optic",
+        "teamB": "koi",
+        "vetoID": 28
+    },
+    {
+        "date": "2026-12-12",
+        "event": "kickoff classic",
+        "format": "BO5",
+        "hijack": [
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m80"
+            },
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "m8"
+            },
+            {
+                "action": "remaining",
+                "map": "Munition",
+                "mapNumber": 3
+            }
+        ],
+        "hp": [
+            {
+                "action": "ban",
+                "map": "Lithium",
+                "team": "m80"
+            },
+            {
+                "action": "ban",
+                "map": "Sentry",
+                "team": "m8"
+            },
+            {
+                "action": "pick",
+                "map": "Lotus",
+                "mapNumber": 1,
+                "team": "m80"
+            },
+            {
+                "action": "pick",
+                "map": "Reactor U92",
+                "mapNumber": 4,
+                "team": "m8"
+            }
+        ],
+        "snd": [
+            {
+                "action": "ban",
+                "map": "Rooftops",
+                "team": "m8"
+            },
+            {
+                "action": "ban",
+                "map": "Coal",
+                "team": "m80"
+            },
+            {
+                "action": "pick",
+                "map": "Reactor U92",
+                "mapNumber": 2,
+                "team": "m8"
+            },
+            {
+                "action": "pick",
+                "map": "Munition",
+                "mapNumber": 5,
+                "team": "m80"
+            }
+        ],
+        "teamA": "m80",
+        "teamB": "m8",
+        "vetoID": 29
+    },
+    {
+        "date": "2026-12-12",
+        "event": "kickoff classic",
+        "format": "BO5",
+        "hijack": [
+            {
+                "action": "ban",
+                "map": "Munition",
+                "team": "empire"
+            },
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "optic"
+            },
+            {
+                "action": "remaining",
+                "map": "Lithium",
+                "mapNumber": 3
+            }
+        ],
+        "hp": [
+            {
+                "action": "ban",
+                "map": "Lotus",
+                "team": "empire"
+            },
+            {
+                "action": "ban",
+                "map": "Munition",
+                "team": "optic"
+            },
+            {
+                "action": "pick",
+                "map": "Reactor U92",
+                "mapNumber": 1,
+                "team": "empire"
+            },
+            {
+                "action": "pick",
+                "map": "Lithium",
+                "mapNumber": 4,
+                "team": "optic"
+            }
+        ],
+        "snd": [
+            {
+                "action": "ban",
+                "map": "Reactor U92",
+                "team": "optic"
+            },
+            {
+                "action": "ban",
+                "map": "Coal",
+                "team": "empire"
+            },
+            {
+                "action": "pick",
+                "map": "Silkworm",
+                "mapNumber": 2,
+                "team": "optic"
+            },
+            {
+                "action": "pick",
+                "map": "Rooftops",
+                "mapNumber": 5,
+                "team": "empire"
+            }
+        ],
+        "teamA": "empire",
+        "teamB": "optic",
+        "vetoID": 30
     }
 ]
