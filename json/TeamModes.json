@@ -2,7 +2,7 @@
     "teams": {
       "thieves": {
         "name": "Los Angeles Thieves",
-        "active": false,
+        "active": true,
         "players": ["ghosty", "envoy", "dk", "abezy"]
       },
       "faze": {
@@ -17,22 +17,22 @@
       },
       "miami": {
         "name": "Miami Heretics",
-        "active": false,
+        "active": true,
         "players": ["mettalz", "reeal", "snoopy", "super"]
       },
       "ravens": {
         "name": "Carolina Royale Ravens",
-        "active": false,
+        "active": true,
         "players": ["nejra", "owakening", "renegade", "skyz"]
       },
       "c9": {
         "name": "Cloud9 New York",
-        "active": false,
+        "active": true,
         "players": ["insight", "pred", "lurqxx", "cammy"]
       },
       "empire": {
         "name": "Houston Empire",
-        "active": false,
+        "active": true,
         "players": ["prolute", "tjhaly", "spart", "abe"]
       },
       "m8": {
@@ -42,12 +42,12 @@
       },
       "m80": {
         "name": "m80 boston",
-        "active": false,
+        "active": true,
         "players": ["nium", "estreal", "nastie", "neptune"]
       },
       "falcons": {
         "name": "Riyadh Falcons",
-        "active": false,
+        "active": true,
         "players": ["kremp", "sib", "cellium", "kismet"]
       },
       "koi": {
@@ -57,7 +57,7 @@
       },
       "surge": {
         "name": "Vancouver Surge",
-        "active": false,
+        "active": true,
         "players": ["vik", "nemensions", "wevy", "mamba"]
       },
       "omit": {
